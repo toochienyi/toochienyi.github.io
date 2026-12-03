@@ -1,1 +1,33 @@
-# toochienyi.github.io
+# Toochi Enyi-Iheuwa
+**Healthcare IT & Technical Support Specialist | Identity & Access Management (IAM) | HIPAA Compliance**
+
+Public Health graduate transitioning into Healthcare IT and Tier 1/2 Technical Support, combining clinical workflow awareness and HIPAA administrative safeguard expertise with hands-on Windows Server Active Directory, Microsoft Entra ID, and Linux administration.
+
+---
+
+## Core Technical Competencies
+- **Identity & Access Management (IAM):** Active Directory Domain Services (AD DS), Organizational Units (OUs), Role-Based Access Control (RBAC), Group Policy Objects (GPO), Microsoft Entra ID, Entra Cloud Sync, Group Managed Service Accounts (gMSA), Password Hash Synchronization (PHS)
+- **Systems & Virtualization:** Windows Server 2022, Windows 11, Linux (Ubuntu/Debian), VMware Workstation Pro, Oracle VirtualBox
+- **Security & Compliance:** HIPAA Administrative & Technical Safeguards, Principle of Least Privilege (PoLP), NTFS & Share Permissions, UFW Firewall Hardening, Multi-Factor Authentication (MFA)
+- **Support & Troubleshooting:** Root-Cause Analysis, DNS/DHCP/TCP-IP Diagnostics, Event Viewer & SSH Log Monitoring, Standard Operating Procedures (SOPs)
+
+---
+
+## Credentials & Certifications
+- **HIPAA Compliance Certification** (`hipaatraining.us`, 2026)
+- **Cisco Networking Academy — IT Customer Support Basics** (Verified Credly Badge, 2026)
+- **B.Sc. in Public Health**
+
+---
+
+## Hands-On Technical Labs
+
+### Healthcare IT & Hybrid Identity Infrastructure (`clinicsys.internal`)
+A simulated multi-tier healthcare clinic IT environment built in VMware Workstation Pro to demonstrate HIPAA-aligned access controls, least-privilege file sharing, and hybrid cloud identity synchronization.
+
+1. **[Lab 1: On-Premises Active Directory Infrastructure & HIPAA RBAC](labs/01-on-prem-ad-and-rbac.md)**
+   - Built a virtualized Windows Server Domain Controller (`DC01`) and Windows 11 clinical workstation (`EHR-WS01`).
+   - Engineered department-based Organizational Units (`Clinical_Staff`), RBAC security groups (`ER_Nurses`), least-privilege NTFS/Share permissions (`ER_Docs`), and automated Group Policy drive mapping.
+2. **[Lab 2: Hybrid Identity Integration with Microsoft Entra Cloud Sync](labs/02-hybrid-entra-cloud-sync.md)**
+   - Integrated `clinicsys.internal` with Microsoft Entra ID using a least-privilege **Hybrid Identity Administrator** account and a Group Managed Service Account (`provAgentgMSA$`).
+   - Scoped synchronization strictly to `OU=Clinical_Staff` and verified end-to-end Password Hash Synchronization (PHS) sign-in.
