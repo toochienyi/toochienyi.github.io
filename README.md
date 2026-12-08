@@ -28,6 +28,11 @@ A simulated multi-tier healthcare clinic IT environment built in VMware Workstat
 1. **[Lab 1: On-Premises Active Directory Infrastructure & HIPAA RBAC](labs/01-on-prem-ad-and-rbac.md)**
    - Built a virtualized Windows Server Domain Controller (`DC01`) and Windows 11 clinical workstation (`EHR-WS01`).
    - Engineered department-based Organizational Units (`Clinical_Staff`), RBAC security groups (`ER_Nurses`), least-privilege NTFS/Share permissions (`ER_Docs`), and automated Group Policy drive mapping.
+     
 2. **[Lab 2: Hybrid Identity Integration with Microsoft Entra Cloud Sync](labs/02-hybrid-entra-cloud-sync.md)**
    - Integrated `clinicsys.internal` with Microsoft Entra ID using a least-privilege **Hybrid Identity Administrator** account and a Group Managed Service Account (`provAgentgMSA$`).
    - Scoped synchronization strictly to `OU=Clinical_Staff` and verified end-to-end Password Hash Synchronization (PHS) sign-in.
+
+3. **[Lab 3: Clinical IT Service Desk & HIPAA Incident Response (Jira Service Management)](./labs/03-helpdesk-jira-ticketing-system.md)**
+   - Simulated Tier 1 Healthcare IT Help Desk operations in **Jira Service Management (JSM)** integrated with on-premises **Active Directory** (`DC01`) and clinical endpoint (`EHR-WS01`).
+   - Executed HIPAA identity and endpoint verification (`Event ID 4740` lockout audits, AD asset ownership), Role-Based Access Control (RBAC) remediation (`ER_Docs`), Tier 2/3 outage escalation (`504 Gateway Timeout`), and ITSM Knowledge Base authoring.
