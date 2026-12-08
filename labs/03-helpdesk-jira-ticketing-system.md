@@ -4,6 +4,7 @@
 Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsys.internal`), integrating **Jira Service Management (JSM)** ticketing workflows with an on-premises **Windows Server Active Directory** environment (`DC01`) and clinical workstation (`EHR-WS01`).
 
 ## Quick Navigation
+
 | Ticket | Incident / Request | Core Skills Demonstrated |
 | :--- | :--- | :--- |
 | [Ticket 01 (`CSD-2`)](#ticket-01-clinical-workstation-account-lockout-csd-2) | Windows Account Lockout (`mscott`) | HIPAA identity verification, ADUC unlock, `Event ID 4740` audit, AD asset ownership |
@@ -16,6 +17,7 @@ Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsy
 # Ticket 01: Clinical Workstation Account Lockout & Security Audit (`CSD-2`)
 
 ## Ticket Metadata
+
 | Field | Value |
 | :--- | :--- |
 | **Ticket ID** | `CSD-2` |
