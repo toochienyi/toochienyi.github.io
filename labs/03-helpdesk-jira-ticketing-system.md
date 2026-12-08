@@ -65,7 +65,7 @@ ii. Opened **Properties → Account** for `Michael Scott (mscott)` and checked *
 
 ![Sign In Confirmation](../assets/screenshots/LAB3-Ticket1-Sign-In-Confirmation.png)
 ![Internal Notes](../assets/screenshots/LAB3-Ticket1-Internal-Notes.png)
-![Ticket Resolved](../assets/screenshots/LAB3-Ticket1-Ticket-.png)
+![Ticket Resolved](../assets/screenshots/LAB3-Ticket1-Ticket-Resolved.png)
 
 ---
 
