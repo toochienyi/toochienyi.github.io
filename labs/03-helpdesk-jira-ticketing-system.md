@@ -24,7 +24,7 @@ Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsy
 | **Category / Request Type** | Incident / Get IT Help (`Account Access`) |
 | **Reporter** | Michael Scott (`mscott@clinicsys.internal`) |
 | **Assigned Endpoint** | `EHR-WS01` (ER Triage Workstation) |
-| **Priority** | High (Clinical Care Impact) |
+| **Priority** | Medium (Clinical Care Impact) |
 | **Status / Resolution** | Resolved (`Done`) |
 
 ---
