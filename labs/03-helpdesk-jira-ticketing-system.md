@@ -54,7 +54,7 @@ iii. **Endpoint Ownership Cross-Reference:** Verified that `Caller Computer Name
 ## 3. Root Cause & Remediation
 * **Root Cause:** Domain Account Lockout Policy (threshold: 5 invalid logon attempts) triggered on `CLINICSYS\mscott` due to mistyped credentials following a recent password reset.
 * **Remediation Steps:**
-* 
+  
 i. Opened **Active Directory Users and Computers (ADUC)** on `DC01` (`clinicsys.internal` → `OU=Clinical_Staff`).
 
 ii. Opened **Properties → Account** for `Michael Scott (mscott)` and checked **Unlock account**.
