@@ -23,14 +23,14 @@ Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsy
 | **Ticket ID** | `CSD-2` |
 | **Category / Request Type** | Incident / Get IT Help (`Account Access`) |
 | **Reporter** | Michael Scott (`mscott@clinicsys.internal`) |
-| **Assigned Endpoint** | `EHR-WS02` (ER Triage Workstation) |
+| **Assigned Endpoint** | `EHR-WS01` (ER Triage Workstation) |
 | **Priority** | Medium (Clinical Care Impact) |
 | **Status / Resolution** | Resolved (`Done`) |
 
 ---
 
 ## 1. Incident Summary
-User reported being locked out of their Windows workstation (`EHR-WS02`) at the ER Triage station after changing their domain password the previous day and accidentally entering old credentials multiple times.
+User reported being locked out of their Windows workstation (`EHR-WS01`) at the ER Triage station after changing their domain password the previous day and accidentally entering old credentials multiple times.
 
 ![Locked Out](../assets/screenshots/LAB3-Ticket1-Locked-Out.png)
 
@@ -47,7 +47,7 @@ ii. **Brute-Force & Lateral Movement Check:** Inspected Security Event Logs on d
 
 ![Brute Force Check](../assets/screenshots/LAB3-Ticket1-Brute-Force-Check.png)
 
-iii. **Endpoint Ownership Cross-Reference:** Verified that `Caller Computer Name` in Event ID 4740 (`EHR-WS02`) matched the workstation assigned to `CLINICSYS\mscott` via the computer object's **Managed By** and **Description** attributes in Active Directory Users and Computers (ADUC).
+iii. **Endpoint Ownership Cross-Reference:** Verified that `Caller Computer Name` in Event ID 4740 (`EHR-WS01`) matched the workstation assigned to `CLINICSYS\mscott` via the computer object's **Managed By** and **Description** attributes in Active Directory Users and Computers (ADUC).
 
 ![Endpoint Ownership Verification](../assets/screenshots/LAB3-Ticket1-Endpoint-Ownership-Verification-1.png)
 ![Endpoint Ownership Verification](../assets/screenshots/LAB3-Ticket1-Endpoint-Ownership-Verification-2.png)
