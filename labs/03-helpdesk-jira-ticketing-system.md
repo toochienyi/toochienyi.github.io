@@ -23,7 +23,7 @@ Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsy
 | **Ticket ID** | `CSD-2` |
 | **Category / Request Type** | Incident / Get IT Help (`Account Access`) |
 | **Reporter** | Michael Scott (`mscott@clinicsys.internal`) |
-| **Assigned Endpoint** | `EHR-WS01` (ER Triage Workstation) |
+| **Assigned Endpoint** | `EHR-WS01` (Shared ER Intake Workstation) |
 | **Priority** | Medium (Clinical Care Impact) |
 | **Status / Resolution** | Resolved (`Done`) |
 
@@ -47,7 +47,7 @@ ii. **Brute-Force & Lateral Movement Check:** Inspected Security Event Logs on d
 
 ![Brute Force Check](../assets/screenshots/LAB3-Ticket1-Brute-Force-Check.png)
 
-iii. **Endpoint Ownership Cross-Reference:** Verified that `Caller Computer Name` in Event ID 4740 (`EHR-WS01`) matched the workstation assigned to `CLINICSYS\mscott` via the computer object's **Managed By** and **Description** attributes in Active Directory Users and Computers (ADUC).
+iii. **Endpoint Asset & Location Cross-Reference:** Verified that `Caller Computer Name` in Event ID 4740 (`EHR-WS01`) matched an authorized **ER Intake Shared Workstation** in Active Directory Users and Computers (ADUC) via the computer object's `Description` and `Managed By` (ER Intake Lead) attributes—confirming the lockout originated from a legitimate clinical desk assigned to Michael Scott's department rather than an unrecognized endpoint.
 
 ![Endpoint Ownership Verification](../assets/screenshots/LAB3-Ticket1-Endpoint-Ownership-Verification-1.png)
 ![Endpoint Ownership Verification](../assets/screenshots/LAB3-Ticket1-Endpoint-Ownership-Verification-2.png)
@@ -138,7 +138,7 @@ To enforce the HIPAA **Minimum Necessary Standard** and prevent privilege creep,
 | **Ticket ID** | `CSD-4` |
 | **Category / Request Type** | Incident / Get IT Help (`Network & Connectivity`) |
 | **Reporter** | Pam Beesly (`pbeesly@clinicsys.internal`) |
-| **Assigned Endpoint** | `EHR-WS01` (ER Intake Workstation) |
+| **Assigned Endpoint** | `EHR-WS01` (Shared ER Intake Workstation) |
 | **Priority** | High (Clinical Intake Workstation Offline) |
 | **Status / Resolution** | Resolved (`Done`) |
 
