@@ -34,5 +34,5 @@ A simulated multi-tier healthcare clinic IT environment built in VMware Workstat
    - Scoped synchronization strictly to `OU=Clinical_Staff` and verified end-to-end Password Hash Synchronization (PHS) sign-in.
 
 3. **[Lab 3: Clinical IT Service Desk & HIPAA Incident Response (Jira Service Management)](./labs/03-helpdesk-jira-ticketing-system.md)**
-   - Simulated Tier 1 Healthcare IT Help Desk operations in **Jira Service Management (JSM)** integrated with on-premises **Active Directory** (`DC01`) and clinical endpoint (`EHR-WS01`).
-   - Executed HIPAA identity and endpoint verification (`Event ID 4740` lockout audits, AD asset ownership), Role-Based Access Control (RBAC) remediation (`ER_Docs`), Tier 2/3 outage escalation (`504 Gateway Timeout`), and ITSM Knowledge Base authoring.
+   - Simulated Tier 1 Healthcare IT Help Desk operations in **Jira Service Management (JSM)** integrated with on-premises **Active Directory** (`DC01`) and clinical endpoints (`EHR-WS01 and EHR-WS02`).
+   - Executed HIPAA identity and endpoint verification (`Event ID 4740` lockout audits, AD asset ownership), Role-Based Access Control (RBAC) remediation (`ER_Docs`), Tier 1 outage (`504 Gateway Timeout`), and ITSM Knowledge Base authoring.
