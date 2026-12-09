@@ -8,7 +8,7 @@ Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsy
 | Ticket | Incident / Request | Core Skills Demonstrated |
 | :--- | :--- | :--- |
 | [Ticket 01 (`CSD-2`)](#ticket-01-clinical-workstation-account-lockout-csd-2) | Windows Account Lockout (`mscott`) | HIPAA identity verification, ADUC unlock, `Event ID 4740` audit, AD asset ownership |
-| [Ticket 02 (`CSD-3`)](#ticket-02-shared-folder-access-denied-csd-3) | `ER_Docs` Folder Access Denied (`jjohnson`) | RBAC security groups, NTFS/Share permissions, supervisor approval SOP |
+| [Ticket 02 (`CSD-3`)](#ticket-02-shared-folder-access-denied-and-RBAC-provisioning-csd-3) | `ER_Docs` Folder Access Denied (`jjohnson`) | RBAC security groups, NTFS/Share permissions, supervisor approval SOP |
 | [Ticket 03 (`CSD-4`)](#ticket-03-ehr-gateway-timeout-escalation-csd-4) | EHR Portal `504 Gateway Timeout` | Outage scope triage, network/service diagnostics, Tier 2/3 escalation |
 | [Knowledge Base](#knowledge-base-account-lockout-prevention) | Self-Service Password & Lockout Guide | ITSM documentation, deflection of repeat Tier 1 tickets |
 
@@ -73,7 +73,7 @@ ii. Opened **Properties → Account** for `Michael Scott (mscott)` and checked *
 
 ---
 
-## Ticket 02: Shared Folder Access Denied — RBAC Provisioning (`CSD-3`)
+## Ticket 02: Shared Folder Access Denied and RBAC Provisioning (`CSD-3`)
 
 ### Ticket Metadata
 
