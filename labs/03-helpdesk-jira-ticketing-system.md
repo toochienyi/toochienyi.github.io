@@ -212,6 +212,6 @@ ER Intake Coordinator Pam Beesly (`pbeesly`) submitted a ticket reporting that i
 > - **Remediation:** Restored `EHR-WS01` IPv4 Preferred DNS setting to `DC01`, ran `ipconfig /flushdns` and `ipconfig /registerdns`, verified internal name resolution and 0% packet loss to `dc01.clinicsys.internal`, and disconnected the RDP session so the user could sign back in and verify portal access.  
 > - **Status:** Transitioning ticket `CSD-4` to **Resolved (`Done`)**.
 
-![Second Internal Note](..assetsscreenshotsLAB3-Ticket3-Second-Internal-Note.png) 
+![Second Internal Note](../assets/screenshots/LAB3-Ticket3-Second-Internal-Note.png) 
 
 
