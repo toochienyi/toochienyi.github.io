@@ -125,5 +125,93 @@ To enforce the HIPAA **Minimum Necessary Standard** and prevent privilege creep,
 
 ![Access to ER_Docs](../assets/screenshots/LAB3-Ticket2-Access-To-ER-Docs.png)
 
+---
+
+---
+
+## Ticket 03: Clinical Workstation DNS & Network Connectivity Failure (`CSD-4`)
+
+### Ticket Metadata
+
+| Field | Value |
+| :--- | :--- |
+| **Ticket ID** | `CSD-4` |
+| **Category / Request Type** | Incident / Get IT Help (`Network & Connectivity`) |
+| **Reporter** | Pam Beesly (`pbeesly@clinicsys.internal`) |
+| **Assigned Endpoint** | `EHR-WS01` (ER Intake Workstation) |
+| **Priority** | High (Clinical Intake Workstation Offline) |
+| **Status / Resolution** | Resolved (`Done`) |
+
+### 1. Incident Summary
+ER Intake Coordinator Pam Beesly (`pbeesly`) submitted a ticket reporting that internal ClinicSys web portals and shared clinic folders failed to load on her workstation (`EHR-WS01`).
+
+### 2. Tier 1 Diagnostic & HIPAA-Compliant Remote Support SOP
+1. **Identity Verification & HIPAA Screen-Privacy Consent:**
+   * Verified reporter identity via Jira Service Management (`pbeesly@clinicsys.internal`) and confirmed endpoint assignment (`EHR-WS01`).
+   * Replied to Pam requesting explicit permission before initiating a remote session, instructing her to save any open work, minimize or close windows containing electronic Protected Health Information (ePHI), and acknowledge that her local screen would temporarily lock during troubleshooting.
+
+   ![Permission Request](../assets/screenshots/LAB3-Ticket3-Permission-Request.png) 
+
+   * Logged the pre-session consent verification inside a private JSM **Internal Note** prior to connecting.
+  
+   ![First Internal Note](../assets/screenshots/LAB3-Ticket3-First-Internal-Note.png) 
+  
+1. **Remote Desktop Connection (`mstsc.exe`) & Outage Scope Isolation:**
+   * Connected to `EHR-WS01` from the administrative console using **Remote Desktop (`mstsc.exe`)** after receiving Pam's confirmation.
+  
+    ![Remote Desktop Connection](../assets/screenshots/LAB3-Ticket3-Remote-Desktop-Connection-1.png)
+    ![Remote Desktop Connection](../assets/screenshots/LAB3-Ticket3-Remote-Desktop-Connection-2.png)  
+    ![Remote Desktop Connection](../assets/screenshots/LAB3-Ticket3-Remote-Desktop-Connection-3.png)   
+
+   * * Verified server-side DNS health directly on `DC01` by running `sc query DNS` (`STATE : 4 RUNNING`) and `nslookup clinicsys.internal 127.0.0.1`, confirming the Active Directory DNS zone was responsive and isolating the connectivity failure strictly to `EHR-WS01`.
+
+   ![DNS Health Report](../assets/screenshots/LAB3-Ticket3-DNS-Health-Report.png)
+   
+3. **Command-Line Network Isolation (`cmd.exe`):**
+   * Opened an elevated Command Prompt (`cmd.exe`) inside the RDP session on `EHR-WS01` and ran the following diagnostic sequence to separate Layer 3 IP connectivity from Layer 7 DNS name resolution:
+     ```cmd
+     ipconfig /all
+     nslookup clinicsys.internal
+     ping dc01.clinicsys.internal
+     ```
+   * `ipconfig /all` revealed that `EHR-WS01`'s IPv4 adapter was statically configured to use an external/non-Active Directory DNS server rather than `DC01`, causing `nslookup` and `ping` against internal `clinicsys.internal` records to fail.
+  
+   ![Command Line 1](../assets/screenshots/LAB3-Ticket3-Command-Line-1.png)  
+
+### 3. Root Cause & Remediation
+* **Root Cause:** Misconfigured static IPv4 DNS server entry on `EHR-WS01` bypassed the internal `clinicsys.internal` DNS zone hosted on `DC01`.
+* **Remediation Steps:**
+  1. Within the `mstsc.exe` session on `EHR-WS01`, opened **Network Connections (`ncpa.cpl`) → Internet Protocol Version 4 (TCP/IPv4) Properties** and restored the **Preferred DNS server** address back to `DC01`.
+
+   ![DNS Server Restoration](../assets/screenshots/LAB3-Ticket3-DNS-Server-Restoration.png)  
+  
+  2. Purged stale local DNS cache entries and re-registered the workstation's host record in Command Prompt:
+     ```cmd
+     ipconfig /flushdns
+     ipconfig /registerdns
+     ```
+  3. Re-ran `nslookup clinicsys.internal` and `ping dc01.clinicsys.internal` to verify clean internal name resolution and `0%` ICMP packet loss.
+ 
+  ![DNS Registration](../assets/screenshots/LAB3-Ticket3-DNS-Registration.png)  
+
+  4. Disconnected the `mstsc.exe` session, notified Pam via public reply so she could sign back in and verify internal portal and network share access, documented the final technical audit trail in JSM, and transitioned `CSD-4` to **Resolved (`Done`)**.
+ 
+  ![Ticket Resolved](../assets/screenshots/LAB3-Ticket3-Ticket-Resolved.png) 
+
+### 4. JSM Internal Audit Notes Logged
+
+> **[Internal Note 1 — Pre-Session HIPAA & Remote Consent Log]**  
+> - **Endpoint:** `EHR-WS01` (ER Intake Workstation)  
+> - **Verification & Consent:** Verified reporter identity (Pam Beesly / `pbeesly@clinicsys.internal`), instructed user to save open work and minimize/close any ePHI windows, and obtained explicit permission to initiate an administrative Remote Desktop (`mstsc.exe`) session.
+
+![First Internal Note](../assets/screenshots/LAB3-Ticket3-First-Internal-Note.png) 
+
+> **[Internal Note 2 — Root Cause & Remediation Summary]**  
+> - **Remote Access:** Connected to `EHR-WS01` via Remote Desktop (`mstsc.exe`) following user consent and ePHI screen-privacy confirmation.  
+> - **Scope & Diagnostics:** Confirmed `DC01` DNS services and adjacent clinical workstations were healthy. Executed `ipconfig /all`, `nslookup clinicsys.internal`, and `ping dc01.clinicsys.internal` on `EHR-WS01`; identified a misconfigured static IPv4 DNS server entry bypassing internal AD DNS resolution.  
+> - **Remediation:** Restored `EHR-WS01` IPv4 Preferred DNS setting to `DC01`, ran `ipconfig /flushdns` and `ipconfig /registerdns`, verified internal name resolution and 0% packet loss to `dc01.clinicsys.internal`, and disconnected the RDP session so the user could sign back in and verify portal access.  
+> - **Status:** Transitioning ticket `CSD-4` to **Resolved (`Done`)**.
+
+![Second Internal Note](..assetsscreenshotsLAB3-Ticket3-Second-Internal-Note.png) 
 
 
