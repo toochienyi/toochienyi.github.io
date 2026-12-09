@@ -1,7 +1,7 @@
 # Lab 03: Clinical IT Service Desk & HIPAA Incident Response (Jira Service Management)
 
 ## Lab Overview & Environment
-Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsys.internal`), integrating **Jira Service Management (JSM)** ticketing workflows with an on-premises **Windows Server Active Directory** environment (`DC01`) and clinical workstation (`EHR-WS02`).
+Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsys.internal`), integrating **Jira Service Management (JSM)** ticketing workflows with an on-premises **Windows Server Active Directory** environment (`DC01`) and clinical workstations (`EHR-WS01 and EHRWS02`).
 
 ## Quick Navigation
 
