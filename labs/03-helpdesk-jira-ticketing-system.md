@@ -214,4 +214,40 @@ ER Intake Coordinator Pam Beesly (`pbeesly`) submitted a ticket reporting that i
 
 ![Second Internal Note](../assets/screenshots/LAB3-Ticket3-Second-Internal-Note.png) 
 
+---
+
+## Knowledge Base: Account Lockout Prevention
+
+### KB Metadata
+
+| Field | Value |
+| :--- | :--- |
+| **Article ID** | `KB-001` |
+| **Target Audience** | Clinical & Administrative End Users (`clinicsys.internal`) |
+| **Related Incident** | `CSD-2` (Windows Account Lockout) |
+| **Purpose** | Tier 1 Ticket Deflection & Endpoint Security Hygiene |
+
+### Overview
+In the ClinicSys Active Directory environment, domain accounts automatically lock after **5 consecutive failed sign-in attempts** within a 10-minute window to protect Electronic Health Record (EHR) systems against unauthorized brute-force access[cite: 4]. Most lockouts occur after a routine password change when a second workstation session or background service continues submitting an outdated password[cite: 4].
+
+### Common Causes of Account Lockouts
+* **Recent Password Change:** Signing in on one clinical workstation with a new password while a previous session or authorized mobile device still holds cached credentials[cite: 4].
+* **Caps Lock / Num Lock State:** Entering complex passwords on shared ER triage keyboards with `Caps Lock` accidentally enabled[cite: 4].
+* **Disconnected Remote or Mapped Sessions:** Leaving an active session locked on another clinical endpoint prior to resetting your domain password[cite: 4].
+
+### Prevention Checklist for Clinical Staff
+1. **Sign Out Completely Before Changing Passwords:** Always save clinical notes and perform a full **Sign out** (rather than just locking the screen) on shared workstations before resetting your domain password[cite: 2].
+2. **Update Mobile & Cached Credentials Immediately:** If you access ClinicSys email or portals on an authorized device, update your saved password immediately after a domain reset[cite: 2].
+3. **Stop After Three Failed Attempts:** If your password is rejected three times, pause and verify `Caps Lock` or keyboard layout before attempting a fourth sign-in[cite: 2].
+
+### When to Contact the IT Help Desk
+If your account locks during a clinical shift, submit a **Get IT Help (`Account Access`)** ticket in Jira Service Management or call the Help Desk extension[cite: 2]. Please have your **Workstation Asset Tag** (located on the top-right bezel of your monitor, e.g., `EHR-WS01`) and **Employee ID** ready so Tier 1 support can verify your identity under HIPAA guidelines and restore access promptly.
+
+<details>
+<summary><strong>Click to view Knowledge Base Verification Screenshot (JSM / Confluence Published KB-001 Article)</strong></summary>
+
+![Published KB-001 Article in Confluence](*replace-with-your-image-path*)
+
+</details>
+
 
