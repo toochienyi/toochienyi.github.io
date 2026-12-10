@@ -74,6 +74,7 @@ ii. Opened **Properties → Account** for `Michael Scott (mscott)` and checked *
 
 ---
 
+<a id="ticket-02"></a>
 ## Ticket 02: Shared Folder Access Denied and RBAC Provisioning (`CSD-3`)
 
 ### Ticket Metadata
