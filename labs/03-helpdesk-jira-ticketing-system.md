@@ -131,6 +131,7 @@ To enforce the HIPAA **Minimum Necessary Standard** and prevent privilege creep,
 
 ---
 
+<a id="ticket-03"></a>
 ## Ticket 03: Clinical Workstation DNS & Network Connectivity Failure (`CSD-4`)
 
 ### Ticket Metadata
@@ -218,6 +219,9 @@ ER Intake Coordinator Pam Beesly (`pbeesly`) submitted a ticket reporting that i
 
 ---
 
+---
+
+<a id="kb-001"></a>
 ## Knowledge Base: Account Lockout Prevention
 
 ### KB Metadata
