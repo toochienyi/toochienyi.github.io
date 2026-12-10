@@ -7,13 +7,14 @@ Simulated Tier 1 Healthcare IT Help Desk operations for **ClinicSys** (`clinicsy
 
 | Ticket | Incident / Request | Core Skills Demonstrated |
 | :--- | :--- | :--- |
-| [Ticket 01 (`CSD-2`)](#ticket-01-clinical-workstation-account-lockout-csd-2) | Windows Account Lockout (`mscott`) | HIPAA identity verification, ADUC unlock, `Event ID 4740` audit, AD asset ownership |
-| [Ticket 02 (`CSD-3`)](#ticket-02-Shared-Folder-Access-Denied-and-RBAC-Provisioning-CSD-3) | `ER_Docs` Folder Access Denied (`ajohnson`) | RBAC security groups, NTFS/Share permissions, supervisor approval SOP |
-| [Ticket 03 (`CSD-4`)](#ticket-03-ehr-gateway-timeout-escalation-csd-4) | EHR Portal `504 Gateway Timeout` | Outage scope triage, network/service diagnostics, Tier 2/3 escalation |
-| [Knowledge Base](#knowledge-base-account-lockout-prevention) | Self-Service Password & Lockout Guide | ITSM documentation, deflection of repeat Tier 1 tickets |
+| [Ticket 01 (`CSD-2`)](#ticket-01) | Windows Account Lockout (`mscott`) | HIPAA identity verification, ADUC unlock, `Event ID 4740` audit, AD asset ownership |
+| [Ticket 02 (`CSD-3`)](#ticket-02) | `ER_Docs` Folder Access Denied (`ajohnson`) | RBAC security groups, NTFS/share permissions, supervisor approval SOP |
+| [Ticket 03 (`CSD-4`)](#ticket-03) | EHR Portal `504 Gateway Timeout` | Outage scope triage, network/service diagnostics, Tier 2/3 escalation |
+| [Knowledge Base](#kb-001) | Self-Service Password & Lockout Guide | ITSM documentation, deflection of repeat Tier 1 tickets |
 
 ---
 
+<a id="ticket-01"></a>
 # Ticket 01: Clinical Workstation Account Lockout & Security Audit (`CSD-2`)
 
 ## Ticket Metadata
@@ -228,26 +229,22 @@ ER Intake Coordinator Pam Beesly (`pbeesly`) submitted a ticket reporting that i
 | **Purpose** | Tier 1 Ticket Deflection & Endpoint Security Hygiene |
 
 ### Overview
-In the ClinicSys Active Directory environment, domain accounts automatically lock after **5 consecutive failed sign-in attempts** within a 10-minute window to protect Electronic Health Record (EHR) systems against unauthorized brute-force access[cite: 4]. Most lockouts occur after a routine password change when a second workstation session or background service continues submitting an outdated password[cite: 4].
+In the ClinicSys Active Directory environment, domain accounts automatically lock after **5 consecutive failed sign-in attempts** within a 10-minute window to protect Electronic Health Record (EHR) systems against unauthorized brute-force access. Most lockouts occur after a routine password change when a second workstation session or background service continues submitting an outdated password.
 
 ### Common Causes of Account Lockouts
-* **Recent Password Change:** Signing in on one clinical workstation with a new password while a previous session or authorized mobile device still holds cached credentials[cite: 4].
-* **Caps Lock / Num Lock State:** Entering complex passwords on shared ER triage keyboards with `Caps Lock` accidentally enabled[cite: 4].
-* **Disconnected Remote or Mapped Sessions:** Leaving an active session locked on another clinical endpoint prior to resetting your domain password[cite: 4].
+* **Recent Password Change:** Signing in on one clinical workstation with a new password while a previous session or authorized mobile device still holds cached credentials.
+* **Caps Lock / Num Lock State:** Entering complex passwords on shared ER triage keyboards with `Caps Lock` accidentally enabled.
+* **Disconnected Remote or Mapped Sessions:** Leaving an active session locked on another clinical endpoint prior to resetting your domain password.
 
 ### Prevention Checklist for Clinical Staff
-1. **Sign Out Completely Before Changing Passwords:** Always save clinical notes and perform a full **Sign out** (rather than just locking the screen) on shared workstations before resetting your domain password[cite: 2].
-2. **Update Mobile & Cached Credentials Immediately:** If you access ClinicSys email or portals on an authorized device, update your saved password immediately after a domain reset[cite: 2].
-3. **Stop After Three Failed Attempts:** If your password is rejected three times, pause and verify `Caps Lock` or keyboard layout before attempting a fourth sign-in[cite: 2].
+1. **Sign Out Completely Before Changing Passwords:** Always save clinical notes and perform a full **Sign out** (rather than just locking the screen) on shared workstations before resetting your domain password.
+2. **Update Mobile & Cached Credentials Immediately:** If you access ClinicSys email or portals on an authorized device, update your saved password immediately after a domain reset.
+3. **Stop After Three Failed Attempts:** If your password is rejected three times, pause and verify `Caps Lock` or keyboard layout before attempting a fourth sign-in.
 
 ### When to Contact the IT Help Desk
 If your account locks during a clinical shift, submit a **Get IT Help (`Account Access`)** ticket in Jira Service Management or call the Help Desk extension[cite: 2]. Please have your **Workstation Asset Tag** (located on the top-right bezel of your monitor, e.g., `EHR-WS01`) and **Employee ID** ready so Tier 1 support can verify your identity under HIPAA guidelines and restore access promptly.
 
-<details>
-<summary><strong>Click to view Knowledge Base Verification Screenshot (JSM / Confluence Published KB-001 Article)</strong></summary>
+![Published KB-001 Article in Confluence](../assets/screenshots/LAB3-Knowledge-Base-Article.png)
 
-![Published KB-001 Article in Confluence](*replace-with-your-image-path*)
-
-</details>
 
 
