@@ -9,9 +9,8 @@ Simulated Tier 1.5 / Tier 2 Endpoint Administration lab for **ClinicSys** (`clin
 | Phase / Section | Focus Area | Core Skills Demonstrated |
 | :--- | :--- | :--- |
 | [Phase 1: OU Structure & GPO Linking](#phase-1) | `Clinical_Workstations` OU & GPO Scoping | ADUC object hierarchy, Group Policy Management Console (`gpmc.msc`), least-privilege GPO linking |
-| [Phase 2: HIPAA Policy Configuration](#phase-2) | Screen Lock & Removable Storage DLP | HIPAA § 164.312(a)(2)(iii) inactivity timeout, HIPAA § 164.310(d)(1) USB media restriction |
-| [Phase 3: Client Enforcement & RSoP Audit](#phase-3) | Policy Propagation & Functional Testing | `gpupdate /force`, `gpresult /r /scope computer`, removable media access denial validation |
-| [Phase 4: Break/Fix Troubleshooting Lab](#phase-4) | GPO Precedence & Link Failure Triage | `gpresult /h` HTML report analysis, inheritance/link troubleshooting, compliance restoration |
+| [Phase 2: HIPAA Policy Configuration](#phase-2) | Screen Lock & Removable Storage DLP | HIPAA § 164.312(a)(2)(iii) inactivity timeout (`120s`), HIPAA § 164.310(d)(1) USB media restriction |
+| [Phase 3: Client Enforcement & RSoP Audit](#phase-3) | Policy Propagation & Functional Testing | Elevated `gpresult /r /scope computer`, Computer vs. User GPO scope distinction, removable media access denial |
 
 ---
 
@@ -39,12 +38,7 @@ Because Group Policy Objects cannot be linked directly to the default Active Dir
    * Opened **Group Policy Management** (`gpmc.msc`), right-clicked `Clinical_Workstations`, and selected **Create a GPO in this domain, and Link it here...**.
    * Created **`GPO-HIPAA-Clinical-Workstation-Hardening`** with **Link Enabled** set to `Yes` and **Security Filtering** scoped to `Authenticated Users` (allowing computer objects within the OU to read and apply Computer Configuration settings).
 
-<details>
-<summary><strong>Click to view GPMC OU Link Verification Screenshot (DC01)</strong></summary>
-
-![GPMC OU Link Verification](*insert-screenshot-1-path*)
-
-</details>
+![GPMC OU Link Verification](../assets/screenshots/LAB4-OU-Link-Verification.png)
 
 ---
 
@@ -57,34 +51,33 @@ To prevent unauthorized viewing of Electronic Health Records (ePHI) on unattende
 
 | GPO Setting Path | Configured Value | HIPAA Safeguard & Clinical Rationale |
 | :--- | :--- | :--- |
-| `Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Interactive logon: Machine inactivity limit` | **Enabled (`300` seconds / 5 minutes)** | **HIPAA § 164.312(a)(2)(iii) — Automatic Logoff / Session Lock:** Automatically locks shared ER intake terminals after 5 minutes of inactivity to prevent unauthorized shoulder-surfing or tampering with open EHR sessions. |
+| `Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Interactive logon: Machine inactivity limit` | **Enabled (`120` seconds / 2 minutes)** | **HIPAA § 164.312(a)(2)(iii) — Automatic Logoff / Session Lock:** Automatically locks shared ER intake terminals after 2 minutes of inactivity to prevent unauthorized shoulder-surfing or tampering with open EHR sessions. |
 | `Computer Configuration > Policies > Administrative Templates > System > Removable Storage Access > All Removable Storage classes: Deny all access` | **Enabled** | **HIPAA § 164.310(d)(1) — Device and Media Controls:** Blocks read, write, and execute permissions across all removable USB storage devices to prevent unencrypted ePHI exfiltration and malware introduction. |
 
 ### Configuration Steps (`DC01`)
 1. **Configure Automatic Workstation Screen Lock:**
    * Navigated to `Local Policies > Security Options` inside the Group Policy Management Editor.
-   * Enabled **`Interactive logon: Machine inactivity limit`** and set the threshold to **`300` seconds**.
+   * Enabled **`Interactive logon: Machine inactivity limit`** and set the threshold to **`120` seconds**.
+  
+![Machine Inactivity Limit Policy](LAB4-Inactivity-Limit.png)
+  
 2. **Configure Removable Storage Access Restriction:**
    * Navigated to `Administrative Templates > System > Removable Storage Access`.
    * Set **`All Removable Storage classes: Deny all access`** to **`Enabled`**.
 
-<details>
-<summary><strong>Click to view GPO Security & Removable Storage Configuration Screenshots (DC01)</strong></summary>
-
-![Machine Inactivity Limit Policy](*insert-screenshot-2a-path*)
-
-![Removable Storage Deny All Access Policy](*insert-screenshot-2b-path*)
-
-</details>
+![Removable Storage Deny All Access Policy](LAB4-Removable-Storage.png)
+![Removable Storage Deny All Access Policy](LAB4-Removable-Storage-Access-Denied.png)
 
 ---
 
 <a id="phase-3"></a>
-## Phase 3: Client-Side Propagation & Functional Validation (`EHR-WS01`)
+## Phase 3: Client-Side Propagation Functional Validation (`EHR-WS01`)
 
-After configuring the policy on `DC01`, client-side Group Policy refresh and Resultant Set of Policy (RSoP) diagnostics were executed on `EHR-WS01` under a standard clinical user session (`CLINICSYS\pbeesly`).
+After configuring the policy on `DC01`, client-side Group Policy refresh and Resultant Set of Policy (RSoP) diagnostics were executed on `EHR-WS01` under a standard clinical user session (`CLINICSYS\mscott`).
 
 ### Verification Commands (`cmd.exe`)
 ```cmd
 gpupdate /force
 gpresult /r /scope computer
+
+![Command Line](LAB4-Command-Line.png)
