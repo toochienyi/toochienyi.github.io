@@ -9,7 +9,7 @@ Simulated Tier 1.5 / Tier 2 Endpoint Administration lab for **ClinicSys** (`clin
 | Phase / Section | Focus Area | Core Skills Demonstrated |
 | :--- | :--- | :--- |
 | [Phase 1: OU Structure & GPO Linking](#phase-1) | `Clinical_Workstations` OU & GPO Scoping | ADUC object hierarchy, Group Policy Management Console (`gpmc.msc`), least-privilege GPO linking |
-| [Phase 2: HIPAA Policy Configuration](#phase-2) | Screen Lock & Removable Storage DLP | HIPAA § 164.312(a)(2)(iii) inactivity timeout (`120s`), HIPAA § 164.310(d)(1) USB media restriction |
+| [Phase 2: HIPAA Policy Configuration](#phase-2) | Screen Lock & Removable Storage DLP | inactivity timeout (`120s`), USB media restriction |
 | [Phase 3: Client Enforcement & RSoP Audit](#phase-3) | Policy Propagation & Functional Testing | Elevated `gpresult /r /scope computer`, Computer vs. User GPO scope distinction, removable media access denial |
 
 ---
