@@ -38,4 +38,4 @@ A simulated multi-tier healthcare clinic IT environment built in VMware Workstat
    - Executed HIPAA identity and endpoint verification (`Event ID 4740` lockout audits, AD asset ownership), Role-Based Access Control (RBAC) remediation (`ER_Docs`), Tier 1 DNS & Network Connectivity Failure (`504 Gateway Timeout`), and ITSM Knowledge Base authoring.
 
 4. **[Lab 04: Clinical Workstation Security Hardening & Compliance via Group Policy (GPO)](labs/04-clinical-workstation-security-hardening-and-compliance-via-group-policy.md)**
-   — Enforced HIPAA endpoint safeguards (`120s` inactivity lock and removable storage Data Loss Prevention) across `OU=Clinical_Workstations` using `gpmc.msc` and verified client-side enforcement via `gpupdate /force` and elevated `gpresult /r /scope computer`.
+  - Enforced HIPAA endpoint safeguards (`120s` inactivity lock and removable storage Data Loss Prevention) across `OU=Clinical_Workstations` using `gpmc.msc` and verified client-side enforcement via `gpupdate /force` and elevated `gpresult /r /scope computer`.
