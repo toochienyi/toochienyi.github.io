@@ -51,8 +51,8 @@ To prevent unauthorized viewing of Electronic Health Records (ePHI) on unattende
 
 | GPO Setting Path | Configured Value | HIPAA Safeguard & Clinical Rationale |
 | :--- | :--- | :--- |
-| `Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Interactive logon: Machine inactivity limit` | **Enabled (`120` seconds / 2 minutes)** | **HIPAA § 164.312(a)(2)(iii) — Automatic Logoff / Session Lock:** Automatically locks shared ER intake terminals after 2 minutes of inactivity to prevent unauthorized shoulder-surfing or tampering with open EHR sessions. |
-| `Computer Configuration > Policies > Administrative Templates > System > Removable Storage Access > All Removable Storage classes: Deny all access` | **Enabled** | **HIPAA § 164.310(d)(1) — Device and Media Controls:** Blocks read, write, and execute permissions across all removable USB storage devices to prevent unencrypted ePHI exfiltration and malware introduction. |
+| `Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Interactive logon: Machine inactivity limit` | **Enabled (`120` seconds / 2 minutes)** | Automatic Logoff / Session Lock:** Automatically locks shared ER intake terminals after 2 minutes of inactivity to prevent unauthorized shoulder-surfing or tampering with open EHR sessions. |
+| `Computer Configuration > Policies > Administrative Templates > System > Removable Storage Access > All Removable Storage classes: Deny all access` | **Enabled** | Device and Media Controls:** Blocks read, write, and execute permissions across all removable USB storage devices to prevent unencrypted ePHI exfiltration and malware introduction. |
 
 ### Configuration Steps (`DC01`)
 1. **Configure Automatic Workstation Screen Lock:**
