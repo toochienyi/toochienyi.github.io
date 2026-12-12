@@ -10,12 +10,15 @@ Step-by-step administrative sequence for organizing regional child Organizationa
 1. Open **Server Manager** → **Tools** → **Active Directory Users and Computers** (`dsa.msc`).
 2. **Create Test Users in `OU=Clinical_Staff`:**
    * Right-click **`OU=Clinical_Staff`** → **New** → **User** and create test accounts for regional support technicians and clinical staff (populating standard attributes such as `Department` and `Title` for baseline verification).
+
+![GPMC OU Link Verification](../assets/screenshots/LAB4-OU-Link-Verification.png)
+
 3. **Create Regional Child OUs Under `OU=Clinical_Staff`:**
    * Right-click **`OU=Clinical_Staff`** → **New** → **Organizational Unit**, name it **`Abuja`**, keep **Protect container from accidental deletion** checked, and click **OK**.
    * Right-click **`OU=Clinical_Staff`** → **New** → **Organizational Unit**, name it **`Lagos`**, and click **OK**.
 4. **Move Users & Assign Regional Security Groups:**
    * Move the designated test users from `OU=Clinical_Staff` into their respective **`Abuja`** and **`Lagos`** child OUs (`Right-click` → **Move...**).
-   * Create two Global Security groups (**`Abuja_HelpDesk_Admins`** and **`Lagos_HelpDesk_Admins`**) along with regional staff groups (**`Abuja_Clinical_Staff`** and **`Lagos_Clinical_Staff`**), and add the corresponding test users to their assigned groups.
+   * Create one Global Security group (**`Clinical_HelpDesk_Admins`**) along with regional staff groups (**`Abuja_Clinical_Staff`** and **`Lagos_Clinical_Staff`**), and add the corresponding test users to their assigned groups.
 5. **Verify:** Confirm `OU=Abuja,OU=Clinical_Staff` and `OU=Lagos,OU=Clinical_Staff` contain their respective test accounts and security groups.
 
 ---
@@ -49,18 +52,18 @@ Step-by-step administrative sequence for organizing regional child Organizationa
 
 ---
 
-## Step 4: Configure Cross-Branch Child-OU Password-Reset Delegation (`dsa.msc`)
-*(Grants both `Abuja_HelpDesk_Admins` and `Lagos_HelpDesk_Admins` password-reset coverage across both regional child OUs for uninterrupted multi-site support).*
+## Step 4: Delegate Child-OU Password-Reset Permissions to `Clinical_HelpDesk_Admins` (`dsa.msc`)
+*(Assigns least-privilege password-reset coverage across both regional child OUs via a single role-based security group).*
 
-1. **Delegate `OU=Abuja,OU=Clinical_Staff` to Both Help Desk Groups:**
+1. **Delegate `OU=Abuja,OU=Clinical_Staff`:**
    * In `dsa.msc`, expand **`Clinical_Staff`**, right-click the **`Abuja`** child OU → **Delegate Control...** → **Next**.
-   * Click **Add...**, add both **`Abuja_HelpDesk_Admins`** and **`Lagos_HelpDesk_Admins`**, click **Check Names** → **OK** → **Next**.
+   * Click **Add...**, enter **`Clinical_HelpDesk_Admins`**, click **Check Names** → **OK** → **Next**.
    * Select **`Reset user passwords and force password change at next logon`** → **Next** → **Finish**.
-2. **Delegate `OU=Lagos,OU=Clinical_Staff` to Both Help Desk Groups:**
+2. **Delegate `OU=Lagos,OU=Clinical_Staff`:**
    * Right-click the **`Lagos`** child OU under `Clinical_Staff` → **Delegate Control...** → **Next**.
-   * Click **Add...**, add both **`Abuja_HelpDesk_Admins`** and **`Lagos_HelpDesk_Admins`**, click **Check Names** → **OK** → **Next**.
+   * Click **Add...**, enter **`Clinical_HelpDesk_Admins`**, click **Check Names** → **OK** → **Next**.
    * Select **`Reset user passwords and force password change at next logon`** → **Next** → **Finish**.
-3. **Verify:** Open **Properties** → **Security** → **Advanced** on both child OUs and confirm both regional Help Desk groups hold **Reset Password** rights scoped to **Descendant User objects**.
+3. **Verify:** Open **Properties** → **Security** → **Advanced** on both child OUs and confirm **`Clinical_HelpDesk_Admins`** holds **Reset Password** rights scoped to **Descendant User objects**.
 
 ---
 
