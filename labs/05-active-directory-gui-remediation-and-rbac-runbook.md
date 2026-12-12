@@ -1,4 +1,4 @@
-# Active Directory GUI Remediation & Multi-Site RBAC Runbook (`DC01.clinicsys.internal`)
+# Active Directory GUI Remediation & RBAC Runbook (`DC01.clinicsys.internal`)
 
 Step-by-step administrative sequence for organizing regional child Organizational Units (`Abuja` and `Lagos`), enabling full-fidelity object recovery via the AD Recycle Bin, enforcing tiered password complexity via Fine-Grained Password Policies (PSOs), and configuring cross-branch Help Desk password-reset delegation using Windows Server GUI consoles (`dsa.msc` and `dsac.exe`).
 
