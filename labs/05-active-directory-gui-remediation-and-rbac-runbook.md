@@ -11,15 +11,25 @@ Step-by-step administrative sequence for organizing regional child Organizationa
 2. **Create Test Users in `OU=Clinical_Staff`:**
    * Right-click **`OU=Clinical_Staff`** → **New** → **User** and create test accounts for regional support technicians and clinical staff (populating standard attributes such as `Department` and `Title` for baseline verification).
 
-![GPMC OU Link Verification](../assets/screenshots/LAB4-OU-Link-Verification.png)
+![Create Test Users](../assets/screenshots/LAB5-Create-Test-Users.png)
 
 3. **Create Regional Child OUs Under `OU=Clinical_Staff`:**
    * Right-click **`OU=Clinical_Staff`** → **New** → **Organizational Unit**, name it **`Abuja`**, keep **Protect container from accidental deletion** checked, and click **OK**.
    * Right-click **`OU=Clinical_Staff`** → **New** → **Organizational Unit**, name it **`Lagos`**, and click **OK**.
+  
+![Create Lagos and Abuja OUs](../assets/screenshots/LAB5-Lagos-Abuja-OUs.png)
+
 4. **Move Users & Assign Regional Security Groups:**
    * Move the designated test users from `OU=Clinical_Staff` into their respective **`Abuja`** and **`Lagos`** child OUs (`Right-click` → **Move...**).
+  
+![Abuja Users](../assets/screenshots/LAB5-Abuja-Users.png)
+![Lagos Users](../assets/screenshots/LAB5-Lagos-Users.png)
+
    * Create one Global Security group (**`Clinical_HelpDesk_Admins`**) along with regional staff groups (**`Abuja_Clinical_Staff`** and **`Lagos_Clinical_Staff`**), and add the corresponding test users to their assigned groups.
-5. **Verify:** Confirm `OU=Abuja,OU=Clinical_Staff` and `OU=Lagos,OU=Clinical_Staff` contain their respective test accounts and security groups.
+
+![Clinical Helpdesk Admins Group](../assets/screenshots/LAB5-Clinical-Helpdesk-Admins-Groups.png)
+![Abuja Clinical Staff](../assets/screenshots/LAB5-Abuja-Clinical-Staff.png)
+![Lagos Clinical Staff](../assets/screenshots/LAB5-Lagos-Clinical-Staff.png)
 
 ---
 
