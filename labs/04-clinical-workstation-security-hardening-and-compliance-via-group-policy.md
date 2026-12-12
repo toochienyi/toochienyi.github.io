@@ -59,25 +59,25 @@ To prevent unauthorized viewing of Electronic Health Records (ePHI) on unattende
    * Navigated to `Local Policies > Security Options` inside the Group Policy Management Editor.
    * Enabled **`Interactive logon: Machine inactivity limit`** and set the threshold to **`120` seconds**.
   
-![Machine Inactivity Limit Policy](LAB4-Inactivity-Limit.png)
+![Machine Inactivity Limit Policy](../assets/screenshots/LAB4-Inactivity-Limit.png)
   
 2. **Configure Removable Storage Access Restriction:**
    * Navigated to `Administrative Templates > System > Removable Storage Access`.
    * Set **`All Removable Storage classes: Deny all access`** to **`Enabled`**.
 
-![Removable Storage Deny All Access Policy](LAB4-Removable-Storage.png)
-![Removable Storage Deny All Access Policy](LAB4-Removable-Storage-Access-Denied.png)
+![Removable Storage Deny All Access Policy](../assets/screenshots/LAB4-Removable-Storage.png)
+![Removable Storage Deny All Access Policy](../assets/screenshots/LAB4-Removable-Storage-Access-Denied.png)
 
 ---
 
 <a id="phase-3"></a>
 ## Phase 3: Client-Side Propagation Functional Validation (`EHR-WS01`)
 
-After configuring the policy on `DC01`, client-side Group Policy refresh and Resultant Set of Policy (RSoP) diagnostics were executed on `EHR-WS01` under a standard clinical user session (`CLINICSYS\mscott`).
+After configuring the policy on `DC01`, client-side Group Policy refresh and Resultant Set of Policy (RSoP) diagnostics were executed on `EHR-WS01` under elevated permissions.
 
 ### Verification Commands (`cmd.exe`)
 ```cmd
 gpupdate /force
 gpresult /r /scope computer
 
-![Command Line](LAB4-Command-Line.png)
+![Command Line](../assets/screenshots/LAB4-Command-Line.png)
