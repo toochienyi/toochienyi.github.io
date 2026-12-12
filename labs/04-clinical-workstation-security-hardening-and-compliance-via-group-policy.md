@@ -66,7 +66,6 @@ To prevent unauthorized viewing of Electronic Health Records (ePHI) on unattende
    * Set **`All Removable Storage classes: Deny all access`** to **`Enabled`**.
 
 ![Removable Storage Deny All Access Policy](../assets/screenshots/LAB4-Removable-Storage.png)
-![Removable Storage Deny All Access Policy](../assets/screenshots/LAB4-Removable-Storage-Access-Denied.png)
 
 ---
 
@@ -79,5 +78,8 @@ After configuring the policy on `DC01`, client-side Group Policy refresh and Res
 ```cmd
 gpupdate /force
 gpresult /r /scope computer
+```
 
 ![Command Line](../assets/screenshots/LAB4-Command-Line.png)
+
+![Removable Storage Deny All Access Policy](../assets/screenshots/LAB4-Removable-Storage-Access-Denied.png)
