@@ -70,7 +70,7 @@ To prevent unauthorized viewing of Electronic Health Records (ePHI) on unattende
 ---
 
 <a id="phase-3"></a>
-## Phase 3: Client-Side Propagation Functional Validation (`EHR-WS01`)
+## Phase 3: Client-Side Propagation and Functional Validation (`EHR-WS01`)
 
 After configuring the policy on `DC01`, client-side Group Policy refresh and Resultant Set of Policy (RSoP) diagnostics were executed on `EHR-WS01` under elevated permissions.
 
