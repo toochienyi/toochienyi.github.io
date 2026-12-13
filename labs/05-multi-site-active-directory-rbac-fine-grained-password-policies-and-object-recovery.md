@@ -16,7 +16,7 @@ Implementing enterprise Role-Based Access Control (RBAC), privileged account iso
 
 | Organizational Unit / Container | Assigned Objects | Security Group / Policy Applied | Administrative Scope |
 | :--- | :--- | :--- | :--- |
-| **`OU=IT_Admins`** | `adm-tenyi` (Office/City: `Lagos`) | Member of `Clinical_HelpDesk_Admins`; targeted by `Clinical-HelpDesk-Admins` (`Precedence: 10`) | Isolated from Help Desk delegation; protected from peer resets |
+| **`OU=IT_Admins`** | `adm-tenyi` (Office/City: `Lagos`) | Member of `Clinical_HelpDesk_Admins`; targeted by `Clinical-HelpDesk-Admins` Password Settings Object (`Precedence: 10`) | Isolated from Help Desk delegation; protected from peer resets |
 | **`OU=Abuja,OU=Clinical_Staff`** | Abuja clinical test accounts (`Abuja_Clinical_Staff`) | Password reset delegated to `Clinical_HelpDesk_Admins` | Managed cross-site by `Clinical_HelpDesk_Admins` |
 | **`OU=Lagos,OU=Clinical_Staff`** | Lagos clinical test accounts (`Lagos_Clinical_Staff`) | Password reset delegated to `Clinical_HelpDesk_Admins` | Managed cross-site by `Clinical_HelpDesk_Admins` |
 
