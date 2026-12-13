@@ -39,3 +39,6 @@ A simulated multi-tier healthcare clinic IT environment built in VMware Workstat
 
 4. **[Lab 04: Clinical Workstation Security Hardening & Compliance via Group Policy (GPO)](labs/04-clinical-workstation-security-hardening-and-compliance-via-group-policy.md)**
    - Enforced HIPAA endpoint safeguards (`120s` inactivity lock and removable storage Data Loss Prevention) across `OU=Clinical_Workstations` using `gpmc.msc` and verified client-side enforcement via `gpupdate /force` and elevated `gpresult /r /scope computer`.
+
+5. **[Lab 05: Multi-Site Active Directory RBAC, Fine-Grained Password Policies & Object Recovery](labs/05-multi-site-active-directory-rbac-fine-grained-password-policies-and-object-recovery.md)**
+   - Authored an enterprise IAM administrative runbook on `DC01.clinicsys.internal` implementing privileged account isolation (`OU=IT_Admins` / `adm-tenyi`), multi-site OU structuring (`Abuja` & `Lagos`), role-based password-reset delegation (`Clinical_HelpDesk_Admins`), `16`-character Fine-Grained Password Policy enforcement (`Clinical-HelpDesk-Admins`) Password Settings Object, and zero-data-loss AD Recycle Bin recovery verification.
