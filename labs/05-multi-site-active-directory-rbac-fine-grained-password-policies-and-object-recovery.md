@@ -135,13 +135,8 @@ Implementing enterprise Role-Based Access Control (RBAC), privileged account iso
 ### 3. Multi-Site Delegation & Least-Privilege Boundaries (`EHR-WS01`)
 * [x] Signed into `EHR-WS01` as `adm-tenyi`, launched `dsa.msc` (RSAT), and verified password resets succeed across both `OU=Abuja` and `OU=Lagos`, while attempting to reset accounts inside `OU=IT_Admins` or `Domain Controllers` returns **`Access is denied`**.
 
-![RSAT Delegated Reset Success and Access Denied Boundary](./images/lab05-06-rsat-rbac-verification.png)
+![RSAT Delegated Reset Success](../assets/screenshots/LAB5-RSAT-Reset-Success.png)
+![RSAT Access Denied](../assets/screenshots/LAB5-Access-Denied.png)
 
 ---
 
-## Phase 6: Tier 2 Escalation Troubleshooting Simulation
-
-* **Reported Symptom:** A newly onboarded Help Desk technician reports receiving `Access is denied` when attempting to reset a nurse's password in `OU=Abuja,OU=Clinical_Staff`, and their own password reset was rejected despite meeting the standard `8`-character clinical complexity rule.
-* **Root Cause Investigation & Resolution:**
-  1. **Diagnose Delegation Failure (`dsa.msc`):** Inspected `OU=Abuja,OU=Clinical_Staff` → **Properties** → **Security** → **Advanced** and checked the technician's group membership (`whoami /groups`), discovering the account was added only to `Lagos_Clinical_Staff` and omitted from **`Clinical_HelpDesk_Admins`**. Added the technician's `adm-` account to `Clinical_HelpDesk_Admins` and had them sign out/in to refresh their Kerberos TGT.
-  2. **Diagnose Password Rejection (`dsac.exe` / `Attribute Editor`):** Checked `msDS-ResultantPSO` on the technician's account and confirmed `PSO-Clinical-HelpDesk-Admins` (`Precedence: 10`) overrides the Default Domain Policy, requiring a **`14`-character** minimum password for all members of `Clinical_HelpDesk_Admins`. Provided a compliant `14+` character passphrase to complete the reset.
