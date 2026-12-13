@@ -9,14 +9,14 @@ Implementing enterprise Role-Based Access Control (RBAC), privileged account iso
 * **Security Objectives:**
   * **Privileged Account Isolation:** Separate elevated administrative accounts (`adm-tenyi`) into a dedicated `OU=IT_Admins` container to prevent peer Help Desk password resets.
   * **Multi-Site Organizational Hierarchy:** Restructure `OU=Clinical_Staff` into regional child OUs (`Abuja` and `Lagos`) while consolidating operational permissions into a single role-based security group (`Clinical_HelpDesk_Admins`).
-  * **Granular Credential Enforcement:** Enforce a `14`-character minimum password policy (`PSO-Clinical-HelpDesk-Admins`) on elevated support accounts without disrupting standard `8`-character clinical staff workflows.
+  * **Granular Credential Enforcement:** Enforce a `16`-character minimum password policy (`Clinical-HelpDesk-Admins`) on elevated support accounts without disrupting standard `8`-character clinical staff workflows.
   * **Directory Resilience:** Enable the Active Directory Recycle Bin and verify full-fidelity restoration (`objectGUID`, attributes, and security group back-links).
 
 ### Directory & RBAC Design Matrix
 
 | Organizational Unit / Container | Assigned Objects | Security Group / Policy Applied | Administrative Scope |
 | :--- | :--- | :--- | :--- |
-| **`OU=IT_Admins`** | `adm-tenyi` (Office/City: `Lagos`) | Member of `Clinical_HelpDesk_Admins`; targeted by `PSO-Clinical-HelpDesk-Admins` (`Precedence: 10`) | Isolated from Help Desk delegation; protected from peer resets |
+| **`OU=IT_Admins`** | `adm-tenyi` (Office/City: `Lagos`) | Member of `Clinical_HelpDesk_Admins`; targeted by `Clinical-HelpDesk-Admins` (`Precedence: 10`) | Isolated from Help Desk delegation; protected from peer resets |
 | **`OU=Abuja,OU=Clinical_Staff`** | Abuja clinical test accounts (`Abuja_Clinical_Staff`) | Password reset delegated to `Clinical_HelpDesk_Admins` | Managed cross-site by `Clinical_HelpDesk_Admins` |
 | **`OU=Lagos,OU=Clinical_Staff`** | Lagos clinical test accounts (`Lagos_Clinical_Staff`) | Password reset delegated to `Clinical_HelpDesk_Admins` | Managed cross-site by `Clinical_HelpDesk_Admins` |
 
