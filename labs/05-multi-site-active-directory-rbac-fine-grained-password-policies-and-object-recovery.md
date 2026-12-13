@@ -67,7 +67,7 @@ Implementing enterprise Role-Based Access Control (RBAC), privileged account iso
 4. Click **Refresh** (`F5`) in the top toolbar.
 5. **Verify:** Confirm the **Deleted Objects** container appears under `clinicsys (local)` and **Enable Recycle Bin...** is disabled.
 
-![AD Recycle Bin Enabled in dsac.exe](./images/lab05-02-recycle-bin-enabled.png)
+![AD Recycle Bin Enabled in dsac.exe](../assets/screenshots/LAB5-Recycle-Bin-Enabled.png)
 
 ---
 
@@ -76,18 +76,22 @@ Implementing enterprise Role-Based Access Control (RBAC), privileged account iso
 
 1. In **Active Directory Administrative Center** (`dsac.exe`), navigate to **`clinicsys (local)`** → **`System`** → **`Password Settings Container`**.
 2. In the right-hand **Tasks** pane, click **New** → **Password Settings**.
-3. Configure **`PSO-Clinical-HelpDesk-Admins`**:
-   * **Name:** `PSO-Clinical-HelpDesk-Admins`
+3. Configure **`Clinical-HelpDesk-Admins`**:
+   * **Name:** `Clinical-HelpDesk-Admins`
    * **Precedence:** `10`
-   * **Minimum password length:** `14` characters
+   * **Minimum password length:** `16` characters
    * **Password history:** `24` passwords remembered
    * **Complexity requirements:** Checked
    * **Maximum password age:** `60` days
    * **Account lockout threshold:** `5` invalid logon attempts (Reset after `15` minutes / Lockout duration `15` minutes)
 4. Under **Directly Applies To**, click **Add...**, enter **`Clinical_HelpDesk_Admins`**, and click **OK**.
-5. **Verify:** Open `dsa.msc` (**View** → **Advanced Features**), inspect `adm-tenyi` → **Properties** → **Attribute Editor**, and confirm **`msDS-ResultantPSO`** resolves to `CN=PSO-Clinical-HelpDesk-Admins,CN=Password Settings Container,CN=System,DC=clinicsys,DC=internal` while standard clinical staff accounts remain `<not set>`.
 
-![PSO Configuration and ResultantPSO Attribute](./images/lab05-03-pso-verification.png)
+![Password Settings](../assets/screenshots/LAB5-Password-Settings.png)
+
+5. **Verify:** Open `dsa.msc` (**View** → **Advanced Features**), inspect `adm-tenyi` → **Properties** → **Attribute Editor**, and confirm **`msDS-ResultantPSO`** resolves to `CN=Clinical-HelpDesk-Admins,CN=Password Settings Container,CN=System,DC=clinicsys,DC=internal` while standard clinical staff accounts remain `<not set>`.
+
+![PSO Configuration and ResultantPSO Attribute](../assets/screenshots/LAB5-ResultantPSO-Attribute-tenyi.png)
+![PSO Configuration and ResultantPSO Attribute](../assets/screenshots/LAB5-ResultantPSO-Attribute-Regular-User.png)
 
 ---
 
@@ -104,7 +108,8 @@ Implementing enterprise Role-Based Access Control (RBAC), privileged account iso
    * Select **`Reset user passwords and force password change at next logon`** → **Next** → **Finish**.
 3. **Verify:** Open **Properties** → **Security** → **Advanced** on both child OUs and confirm **`Clinical_HelpDesk_Admins`** holds **Reset Password** rights scoped to **Descendant User objects**.
 
-![Delegated Security ACLs on Abuja and Lagos Child OUs](./images/lab05-04-ou-delegation-acl.png)
+![Delegated Security ACLs on Abuja Child OUs](../assets/screenshots/LAB5-Delegated-ACL-Abuja.png)
+![Delegated Security ACLs on Lagos Child OUs](../assets/screenshots/LAB5-Delegated-ACL-Lagos.png)
 
 ---
 
@@ -112,19 +117,20 @@ Implementing enterprise Role-Based Access Control (RBAC), privileged account iso
 
 ### 1. Active Directory Recycle Bin (Before vs. After Restoration)
 1. **Capture Baseline (Before Deletion):**
-   * Recorded target test user's `objectGUID`, `Department`, `Title`, and `MemberOf` group memberships inside `OU=Lagos,OU=Clinical_Staff`:
-     ```powershell
-     Get-ADUser -Identity "<test_user>" -Properties Department, Title, MemberOf, objectGUID | Select-Object SamAccountName, Department, Title, objectGUID, MemberOf
-     ```
+   * Recorded target test user's `objectGUID`, inside `OU=Lagos,OU=Clinical_Staff`:
 2. **Delete & Restore:**
    * Deleted the test user in `dsa.msc`, navigated to `dsac.exe` → **`Deleted Objects`**, right-clicked the object, and selected **Restore**.
 3. **Verify Post-Restoration Integrity (After Restoration):**
-   * Confirmed the account returned directly to `OU=Lagos,OU=Clinical_Staff` with its original `objectGUID`, attributes, and security group back-links intact.
+   * Confirmed the account returned directly to `OU=Lagos,OU=Clinical_Staff` with its original `objectGUID`, intact.
 
-![AD Recycle Bin Before and After Restoration](./images/lab05-05-recycle-bin-before-after.png)
+![User ObjectGUID Before Deletion](../assets/screenshots/LAB5-User-ObjectGUID-Before-Deletion.png)
+![User Object In Recycle Bin](../assets/screenshots/LAB5-User-In-Recycle-Bin.png)
+![User ObjectGUID After Restoration](../assets/screenshots/LAB5-User-ObjectGUID-After-Restoration.png)
 
 ### 2. Fine-Grained Password Policy (PSO) Enforcement
-* [x] Attempted to set a `10`-character password on `adm-tenyi` (`Clinical_HelpDesk_Admins`) and confirmed Active Directory rejected the update under `PSO-Clinical-HelpDesk-Admins`, while a `10`-character password succeeded for standard clinical staff.
+* [x] Attempted to set a `10`-character password on `adm-tenyi` (`Clinical_HelpDesk_Admins`) and confirmed Active Directory rejected the update under `Clinical-HelpDesk-Admins`, while a `10`-character password succeeded for standard clinical staff.
+
+![Rejected Password Tenyi](../assets/screenshots/LAB5-Rejected-Password-Tenyi.png)
 
 ### 3. Multi-Site Delegation & Least-Privilege Boundaries (`EHR-WS01`)
 * [x] Signed into `EHR-WS01` as `adm-tenyi`, launched `dsa.msc` (RSAT), and verified password resets succeed across both `OU=Abuja` and `OU=Lagos`, while attempting to reset accounts inside `OU=IT_Admins` or `Domain Controllers` returns **`Access is denied`**.
