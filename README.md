@@ -13,10 +13,23 @@ Public Health graduate transitioning into Healthcare IT and Tier 1/2 Technical S
 
 ---
 
-## Credentials & Certifications
-- **HIPAA Compliance Certification** (`hipaatraining.us`, 2026)
-- **Cisco Networking Academy — IT Customer Support Basics** (Verified Credly Badge, 2026)
-- **B.Sc. in Public Health**
+## Education
+
+* **Bachelor of Science (B.Sc.) in Public Health**
+
+---
+
+## Certifications & Credentials
+
+| Credential | Issuer | Earned | Verification |
+| :--- | :--- | :--- | :--- |
+| **Microsoft Applied Skills: Get started with identities and access using Microsoft Entra** | Microsoft | Dec 2026 | [Verify Credential](https://learn.microsoft.com/api/credentials/share/en-us/Toochi-6861/8FB6C38C17FCBFED?sharingId=EFC01A8F9C5BCB05) |
+| **Microsoft Applied Skills: Administer Active Directory Domain Services** | Microsoft | Dec 2026 | [Verify Credential](https://learn.microsoft.com/api/credentials/share/en-us/Toochi-6861/91EEECFEEDCB6CA1?sharingId=EFC01A8F9C5BCB05) |
+| **HIPAA Compliance Certification** | hipaatraining.us | Nov 2026 | [Verify Credential](https://hipaatraining.us/verify_certificate) (ID: HIPAA-0164689) |
+| **IT Customer Support Basics** | Cisco Networking Academy | Aug 2026 | [Verify on Credly](https://www.credly.com/users/toochi-enyi-iheuwa) |
+| **Operating Systems Basics** | Cisco Networking Academy | Sep 2026 | [Verify on Credly](https://www.credly.com/users/toochi-enyi-iheuwa) |
+| **Operating Systems Support** | Cisco Networking Academy | Oct 2026 | [Verify on Credly](https://www.credly.com/users/toochi-enyi-iheuwa) |
+| **Security and Connectivity Support** | Cisco Networking Academy | Dec 2026 | [Verify on Credly](https://www.credly.com/users/toochi-enyi-iheuwa) |
 
 ---
 
