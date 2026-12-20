@@ -24,7 +24,12 @@
 * Created the **ClinicSys Health** tenant in ManageEngine Endpoint Central Cloud (Free Edition).
 * Downloaded the standalone Windows Cloud Agent bundle containing `UEMSAgent` (executable) and `DCAgentServerInfo.json` (tenant configuration).
 * Extracted the archive locally to `C:\Temp\ME_Agent` on `EHR-WS01` so the installer could read `DCAgentServerInfo.json` automatically during setup.
+
+![File Extraction](../assets/screenshots/LAB6-File-Extraction.png)
+
 * Executed `UEMSAgent` with Administrator privileges.
+
+![UEMSAgent Launch](../assets/screenshots/LAB6-UEMS-Agent-Launch.png)
 
 ### Troubleshooting Highlight: Host-to-Guest File Transfer
 * **Symptom:** VMware Shared Folders (`\\vmware-host\Shared Folders`) and shared clipboard copy-paste were unresponsive between the Windows 11 host and `EHR-WS01`.
@@ -32,7 +37,12 @@
 
 ### Verification
 * Confirmed **ManageEngine Endpoint Central - Agent** status showed **Running** (`Automatic` startup) in `services.msc`.
+
+![Agent Running](../assets/screenshots/LAB6-Agent-Running.png)
+
 * Verified `EHR-WS01` appeared online with a green live-status icon under **Agent → Computers** in the Endpoint Central Cloud console.
+
+![EHR-WS01 Agent](../assets/screenshots/LAB6-EHR-WS01-Agent.png)
 
 ---
 
@@ -40,11 +50,23 @@
 
 ### Action Taken
 1. **Baseline Inventory & Patch Scan:** Triggered full inventory and patch scans on `EHR-WS01` to establish a pre-policy compliance baseline.
+
+![Patch Scan Success](../assets/screenshots/LAB6-Patch-Scan-Success.png)
+
 2. **Group-Based HIPAA Device Control Policy:** Rather than applying policies to an individual workstation, created a target group named **`Clinical workstations`**, added `EHR-WS01`, and associated the removable media restriction policy to the group. This mirrors RBAC best practices so future clinical endpoints inherit the control automatically.
+
+![Clinical Workstations Group](../assets/screenshots/LAB6-ClinicalWorkstations-Group.png)
+
 3. **Silent Application Deployment:** Used **Software Deployment → Packages** to deploy **Mozilla Thunderbird** silently to `EHR-WS01` via **Install/Uninstall Software → Computer Configuration** using **Deploy Immediately**.
+
+![Thunderbird Installation](../assets/screenshots/LAB6-Thunderbird-Installation.png)
+
 
 ### Verification
 * **Device Control Policy:** Confirmed the policy pushed via Endpoint Central's real-time wake notification and transitioned to **Applied / Succeeded** for `EHR-WS01` without waiting for the standard refresh interval.
+
+
+
 * **Software Deployment:** Verified the deployment status read **Succeeded** in **Configurations → View Configurations** and confirmed Mozilla Thunderbird launched cleanly from the `EHR-WS01` Start Menu without user prompts or UAC dialogs.
 
 ---
