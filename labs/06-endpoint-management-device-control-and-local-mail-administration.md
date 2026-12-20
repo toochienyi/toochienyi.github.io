@@ -59,15 +59,15 @@
 
 3. **Silent Application Deployment:** Used **Software Deployment → Packages** to deploy **Mozilla Thunderbird** silently to `EHR-WS01` via **Install/Uninstall Software → Computer Configuration** using **Deploy Immediately**.
 
-![Thunderbird Installation](../assets/screenshots/LAB6-Thunderbird-Installation.png)
-
 
 ### Verification
 * **Device Control Policy:** Confirmed the policy pushed via Endpoint Central's real-time wake notification and transitioned to **Applied / Succeeded** for `EHR-WS01` without waiting for the standard refresh interval.
 
-
+![Device Control Policy](../assets/screenshots/LAB6-Device-Control-Policy.png)
 
 * **Software Deployment:** Verified the deployment status read **Succeeded** in **Configurations → View Configurations** and confirmed Mozilla Thunderbird launched cleanly from the `EHR-WS01` Start Menu without user prompts or UAC dialogs.
+
+![Thunderbird Installation](../assets/screenshots/LAB6-Thunderbird-Installation.png)
 
 ---
 
@@ -77,14 +77,25 @@
 1. **Server Installation & Domain Setup:** Installed **hMailServer** (Full installation using the built-in SQL Server Compact database) on `DC01`, created the `clinicsys.internal` domain, and provisioned two mailboxes:
    - `nurse@clinicsys.internal`
    - `itadmin@clinicsys.internal`
+
+![hMailserver Installation](../assets/screenshots/LAB6-hMailserver-Installation.png)
+
 2. **Least-Privilege Firewall Rule:** Created an inbound rule (`ClinicSys-hMailServer-SMTP-IMAP`) on `DC01` in Windows Defender Firewall:
    - **Protocol / Ports:** TCP `25` (SMTP), `143` (IMAP)
    - **Action:** `Allow the connection` *(selected over IPsec-only because the isolated lab uses plain local SMTP/IMAP)*
    - **Profile:** `Domain` only *(Private and Public remain blocked)*
+
+![Domain Only](../assets/screenshots/LAB6-Domain-Only.png)
+
    - **Scope (Remote IP):** Restricted to the lab's `/24` subnet (`255.255.255.0` mask) rather than `Any` to limit lateral-movement exposure.
+
+![Scope Remote IP](../assets/screenshots/LAB6-Scope-Remote-IP.png)
+
 3. **Client Configuration:** Configured `nurse@clinicsys.internal` in Mozilla Thunderbird on `EHR-WS01`:
    - **Incoming (IMAP):** `<DC01-IP>`, Port `143`, Connection security `None`, Normal password
    - **Outgoing (SMTP):** `<DC01-IP>`, Port `25`, Connection security `None`, Normal password
+
+![Nurse Clinicsys](../assets/screenshots/LAB6-Nurse-Clinicsys.png)
 
 ### Troubleshooting Highlight: Upstream Website DNS Resolution
 * **Symptom:** `hmailserver.com` failed to resolve on the default ISP/hotspot DNS resolver.
@@ -92,11 +103,12 @@
 
 ### Verification
 * **Connectivity:** Ran `Test-NetConnection <DC01-IP> -Port 25` and `-Port 143` from PowerShell on `EHR-WS01` after applying the `/24` subnet firewall scope; both returned `TcpTestSucceeded : True`.
+
+![Powershell Test](../assets/screenshots/LAB6-Powershell-Test.png)
+
 * **End-to-End Mail Flow:** Sent a test email (`ClinicSys Lab 06 Mail Test`) from `nurse@clinicsys.internal` to `itadmin@clinicsys.internal` in Thunderbird and confirmed clean delivery with zero SMTP errors.
 
----
+![Email Test](../assets/screenshots/LAB6-Email-Test.png)
 
-## 5. Key Takeaways & Security Notes
-* **Deprecation Awareness:** Upstream hMailServer is unmaintained and lacks modern TLS 1.2/1.3 patches; for production healthcare environments, an actively maintained platform (e.g., Microsoft 365 Exchange Online, SmarterMail, or Xeams) with enforced TLS/SMTPS (`587`/`465`/`993`) is required.
-* **Group-Based Policy Design:** Scoping Endpoint Central policies to **`Clinical workstations`** rather than individual hosts reduces configuration drift as the clinic scales.
-* **Subnet Firewall Scoping:** Restricting inbound mail ports to the `/24` subnet balances lateral-movement hygiene with operational stability against DHCP lease changes.
+
+---
