@@ -1,4 +1,4 @@
-# Lab 06: Endpoint Management (MDM), Device Control & Local Mail Administration
+# Endpoint Management (MDM), Device Control & Local Mail Administration
 
 **Organization:** ClinicSys Health (`clinicsys.internal`)  
 **Environment:** Windows Server Domain Controller (`DC01`), Windows 11 Clinical Workstation (`EHR-WS01`), VMware Workstation Pro  
