@@ -14,7 +14,7 @@
 | **`DC01`** | AD DS & Local Mail Server | Hosts `clinicsys.internal`, hMailServer (SMTP `25`, IMAP `143`), Domain-scoped firewall rule |
 | **`EHR-WS01`** | Managed Clinical Endpoint | Enrolled in ManageEngine Endpoint Central Cloud; member of `Clinical workstations` group |
 | **ManageEngine Endpoint Central Cloud** | Cloud MDM / UEM Console | Agent enrollment, group-based Device Control policy, silent software deployment |
-| **Mozilla Thunderbird** | Managed Email Client | Deployed silently via Endpoint Central; configured for `nurse@clinicsys.internal` |
+| **Mozilla Thunderbird** | Managed Email Client | Deployed silently via Endpoint Central; configured for both `nurse@clinicsys.internal` and `itadmin@clinicsys.internal` |
 
 ---
 
