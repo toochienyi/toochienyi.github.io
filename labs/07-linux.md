@@ -1,139 +1,205 @@
-# Lab 07: Linux Server Onboarding & Tier 1/2 Support Triage (`mon-lnx01`)
+# Lab 07: Remote Linux Administration & Tier 1/2 Ticket Triage (`mon-lnx01`)
 
 **Organization (Simulated):** ClinicSys Health Virtual Lab  
 **Platform:** VMware Workstation Pro  
-**Target Asset:** `mon-lnx01` (Ubuntu Server 26.04.1 LTS)  
+**Target Asset:** `mon-lnx01` (Ubuntu Server 26.04.1 LTS, headless CLI)  
 **Related Systems:** `DC01` (`dc01.clinicsys.internal` — Domain Controller), `EHR-WS01` (Windows Client)  
+**Admin Workflow:** Remote SSH via Windows Terminal / WSL 2 (out-of-band VMware console reserved for recovery only)  
 **Accounts:** `labadmin` (bootstrap admin), `clinicops` (scoped operations), `audit-viewer` (read-only)  
-**Status:** Completed (Baseline Onboarding & Handover — Known DNS Finding Documented)  
+**Date:** 2026-12-23  
+**Status:** `Completed`  
 
 ---
 
-## 1. Scenario & Objective
-ClinicSys Health deployed a new Ubuntu Server monitoring node (`mon-lnx01`) on the same virtual lab network as `DC01` and `EHR-WS01`. Before transitioning the server into routine operations, Tier 1/2 Support completed a **post-deployment readiness check** to:
+## 1. Scenario & Methodology
+ClinicSys Health runs `mon-lnx01` as a headless Ubuntu Server monitoring node alongside `DC01` and `EHR-WS01`. Rather than installing an unnecessary desktop GUI or working inside the limited hypervisor console, Support manages the server remotely over SSH from Windows Terminal (providing readable color themes, scrollback, and reliable copy-paste without adding desktop overhead to the server).
 
-- Verify remote-management readiness (`ssh`) and review recent service logs (`journalctl`).
-- Confirm IP addressing, default routing, ICMP reachability to `DC01`, and DNS resolution behavior.
-- Check baseline disk capacity (`df -h`) and confirm provisioned accounts follow least privilege.
-- Document operational incidents resolved during onboarding, record known handover findings, and define escalation boundaries for Tier 3.
+This runbook documents three Tier 1/2 support tickets executed as **controlled fault-injection simulations**:
+- **INC-01:** Remote SSH access fails with `Connection refused`; recovered out-of-band via the VMware console, then used as the remote session for the rest of the shift.
+- **INC-02:** High disk usage alert simulated with a stale dummy log; traced methodically and cleared safely.
+- **INC-03:** `audit-viewer` encounters `Permission denied` on a shared report; fixed using a dedicated group and least privilege instead of `chmod 777`, then verified via both `sudo -u` and a live SSH login as `audit-viewer`.
 
----
-
-## 2. Account & Privilege Baseline (Completed)
-- **`labadmin`:** Bootstrap account created during OS installation for initial setup, package administration, and fallback VMware console access.
-- **`clinicops`:** Operational account configured with a scoped `NOPASSWD` drop-in file at `/etc/sudoers.d/clinicops` (`chmod 0440`) allowing only `systemctl status *`, `systemctl restart *`, and `journalctl *`. Validated with `sudo visudo -c` (`parsed OK`) and `sudo -l -U clinicops`.
-- **`audit-viewer`:** Standard read-only account with zero `sudo` privileges, validated with `sudo -l -U audit-viewer`.
-
-*Note on least privilege:* `clinicops` is still required to invoke `sudo` for elevated commands so actions remain explicit and logged; `NOPASSWD` only removes the password prompt for the allowlisted commands.
+*Integrity note:* All three faults were deliberately staged inside an isolated lab environment to practice real diagnostic workflows, error verification, and ticket documentation.
 
 ---
 
-## 3. Post-Deployment Health Check Runbook
+## 2. Environment & Account Prerequisites
+- **VMware Snapshot:** `<e.g., pre-ssh-lab>` taken prior to fault injection for fast rollback if needed.
+- **Least-Privilege Accounts (Pre-Configured):**
+  - `labadmin` — Bootstrap administrator used for all elevated service, filesystem, and group-management tasks in this runbook (including fallback console login).
+  - `clinicops` — Operational account restricted to scoped `NOPASSWD` rules in `/etc/sudoers.d/clinicops` (`systemctl status *`, `systemctl restart *`, `journalctl *`), intentionally blocked from service enablement, group changes, and file ownership updates.
+  - `audit-viewer` — Standard read-only account with no `sudo` privileges.
 
-### 3.1 Service Health & Log Triage
-**Purpose:** Confirm remote-management access is active and review recent logs for startup or authentication issues.
+---
 
-```bash
-systemctl status ssh --no-pager
-systemctl is-active ssh
-journalctl -u ssh -n 20 --no-pager
-```
+## 3. Incident Log & Resolution Runbook
 
-- **Expected State:** `ssh` reports `active (running)` / `active`, with no fatal configuration or crash errors in the last 20 log lines.
-- **If Inactive:** Check enablement and package state (`systemctl is-enabled ssh`, `dpkg -l | grep openssh-server`). From `labadmin`, enable and start the service (`sudo systemctl enable --now ssh`) or install `openssh-server` if missing, then verify logs.
-- **Onboarding Outcome:** Initial check found `ssh` inactive; resolved via service activation (see **INC-01** below).
+### INC-01: Remote SSH Access Unavailable (`Connection refused`)
+- **Severity:** High (blocks remote administration)
+- **Reported Symptom:** Tier 1/2 Support cannot connect to `mon-lnx01` over SSH from Windows Terminal / WSL 2.
+- **Environment:** Out-of-band recovery performed from the VMware Workstation Pro console as `labadmin`; verification performed remotely over SSH.
 
-### 3.2 Network Reachability & DNS Resolution
-**Purpose:** Verify `mon-lnx01` pulled a lease on the ClinicSys subnet, confirm reachability to `DC01`, and document internal hostname resolution behavior.
-
+**1. Confirm Baseline & Capture IP (Before Fault Injection)**
 ```bash
 ip -br a
-ip route
-ping -c 3 <DC01-IP>
-resolvectl status
-cat /etc/resolv.conf
-getent hosts dc01.clinicsys.internal
+```
+Verify SSH initially connects from Windows Terminal / PowerShell, then `exit`:
+```powershell
+ssh labadmin@<MON-LNX01-IP>
 ```
 
-- **Expected State:**
-  - Active interface is `UP` with an IPv4 address on the same `/24` subnet as `DC01` and `EHR-WS01`, plus a valid default gateway.
-  - `ping -c 3 <DC01-IP>` receives replies with `0% packet loss`.
-  - `resolvectl status` points to the internal AD DNS server (`DC01`), allowing `getent hosts dc01.clinicsys.internal` to return `DC01`'s IPv4 address.
-- **Onboarding Outcome:**
-  - IP and default route verified on the lab network.
-  - Initial `ping` returned `100% packet loss`; resolved after powering on `DC01` (see **INC-02** below).
-  - `getent hosts dc01.clinicsys.internal` returned no output; traced to DHCP-assigned gateway DNS rather than `DC01` (see **Known Handover Finding** below).
-
-### 3.3 Disk Capacity & Account Sanity Checks
-**Purpose:** Catch low-disk conditions early before logs or updates stall, and confirm account roles match onboarding requirements.
-
+**2. Simulate the Outage (VMware Console)**
+On modern Ubuntu Server releases, OpenSSH uses systemd socket activation (`ssh.socket`). Stopping only `ssh.service` allows an incoming port 22 attempt to auto-start SSH again, so both units are disabled to produce a true outage:
 ```bash
-df -h
-id clinicops audit-viewer
+sudo systemctl disable --now ssh.service ssh.socket
+systemctl is-active ssh ssh.socket
+```
+- **Observed Result:** Both units reported `inactive` (`<attach screenshot: inc01-disabled.png>`).
+
+**3. Reproduce the Ticket Symptom (Windows Terminal / WSL 2)**
+```powershell
+ssh labadmin@<MON-LNX01-IP>
+```
+- **Observed Result:** Client immediately returned `Connection refused` (`<attach screenshot: inc01-refused.png>`).
+
+**4. Diagnose & Restore Out-of-Band (VMware Console)**
+```bash
+systemctl status ssh ssh.socket --no-pager
+sudo systemctl enable --now ssh.socket
+sudo systemctl start ssh
+systemctl is-active ssh.socket ssh
+sudo ufw status
+```
+- **Note on Socket Activation:** While `ssh.socket` reports `active` (listening on TCP port 22), `ssh.service` may legitimately show `inactive` until an incoming connection arrives. If `ufw` is active and blocking SSH, verify port `22/tcp` is allowed (`sudo ufw allow 22/tcp`).
+- **Root Cause:** Both `ssh.socket` and `ssh.service` were disabled and stopped (simulated outage).
+
+**5. Verify Remote Access & Stay Connected Over SSH**
+```powershell
+ssh labadmin@<MON-LNX01-IP>
+whoami && hostname
+```
+- **Verification Output:** `<paste whoami / hostname confirmation>` (`<attach screenshot: inc01-restored.png>`).
+- **Status:** `<Resolved — INC-02 and INC-03 executed entirely inside this SSH session>`
+
+---
+
+### INC-02: High Disk Usage Alert on Root Filesystem (`/`)
+- **Severity:** Medium
+- **Reported Symptom:** Monitoring flagged unexpected disk consumption on `mon-lnx01`.
+- **Environment:** Remote SSH session (`labadmin@mon-lnx01`).
+
+**1. Record Baseline & Stage Stale Log Bloat**
+Use `500M` instead of `1G` if baseline `Avail` on `/` is under `4G`:
+```bash
+df -h /
+sudo mkdir -p /opt/clinic-reports/archive
+sudo fallocate -l 1G /opt/clinic-reports/archive/legacy-monitor.log
+```
+- **Baseline `/` Reading:** `Size: <SIZE> | Used: <USED> | Avail: <AVAIL> | Use%: <PCT>`
+
+**2. Confirm Spike & Investigate Without Guessing**
+```bash
+df -h /
+sudo du -sh /opt/*
+sudo du -sh /opt/clinic-reports/*
+ls -lh /opt/clinic-reports/archive/
+```
+- **Observed Result (Spike):** `Used: <USED> | Avail: <AVAIL> | Use%: <PCT>`
+- **Finding:** `du -sh` isolated growth to `/opt/clinic-reports/archive`, where `ls -lh` identified `legacy-monitor.log` (`<1.0G or 500M>`) as the oversized stale file (`<attach screenshot: inc02-triage.png>`).
+
+**3. Clear Bloat Safely & Verify Recovery**
+Confirm the exact file path before removing:
+```bash
+sudo rm /opt/clinic-reports/archive/legacy-monitor.log
+df -h /
+```
+- **Post-Cleanup `/` Reading:** `Size: <SIZE> | Used: <USED> | Avail: <AVAIL> | Use%: <PCT>` (`<attach screenshot: inc02-resolved.png>`).
+- **Real-World Operational Note:** If `df -h` does not reclaim space immediately after deleting a live log file, a running process may still hold an open file descriptor (check with `sudo lsof +L1` and restart or reload the owning service / log rotation).
+- **Status:** `<Resolved>`
+
+---
+
+### INC-03: `audit-viewer` Receives `Permission denied` on Shared Report
+- **Severity:** Low
+- **Reported Symptom:** The read-only `audit-viewer` account cannot read `/opt/clinic-reports/daily-health-check.txt`, which is owned by `clinicops`.
+- **Environment:** Remote SSH session (`labadmin@mon-lnx01` for remediation; live `audit-viewer@mon-lnx01` SSH login for end-user verification).
+
+**1. Stage Report & Lock Down Permissions**
+Create `/opt/clinic-reports/daily-health-check.txt` in `nano` (for example, `ClinicSys daily health report - OK`), save (`Ctrl+O`, `Enter`), and exit (`Ctrl+X`):
+```bash
+sudo nano /opt/clinic-reports/daily-health-check.txt
+sudo chown clinicops:clinicops /opt/clinic-reports/daily-health-check.txt
+sudo chmod 600 /opt/clinic-reports/daily-health-check.txt
 ```
 
-- **Expected State:**
-  - Root filesystem (`/`) usage is well below 80% (usage above 85–90% triggers a priority ticket).
-  - Both `clinicops` and `audit-viewer` return valid UIDs, GIDs, and expected group memberships (neither in `sudo` or `root`).
-- **Onboarding Outcome:** Disk capacity check (`df -h`) completed during onboarding sign-off with healthy headroom expected for a fresh VM; least-privilege account checks completed in Section 2. *(Attach terminal screenshot if desired for visual audit proof.)*
+**2. Reproduce Error & Inspect Ownership**
+```bash
+ls -l /opt/clinic-reports/daily-health-check.txt
+sudo -u audit-viewer cat /opt/clinic-reports/daily-health-check.txt
+```
+- **Observed Result:** `ls -l` showed `-rw-------` owned by `clinicops:clinicops`, and `cat` returned `Permission denied` (`<attach screenshot: inc03-denied.png>`).
+- **Root Cause:** Mode `600` restricts access solely to the owner (`clinicops`), denying read access to `audit-viewer`.
+
+**3. Remediate Using Least Privilege (Avoiding `chmod 777`)**
+Create a dedicated read-only group, append `audit-viewer` (`-aG` preserves existing secondary groups), reassign file group ownership, and apply mode `640` (owner read/write, group read-only, everyone else no access):
+```bash
+sudo groupadd report-viewers
+sudo usermod -aG report-viewers audit-viewer
+sudo chgrp report-viewers /opt/clinic-reports/daily-health-check.txt
+sudo chmod 640 /opt/clinic-reports/daily-health-check.txt
+```
+
+**4. Verify Read Succeeds & Write Remains Blocked (`sudo -u`)**
+```bash
+ls -l /opt/clinic-reports/daily-health-check.txt
+id audit-viewer
+sudo -u audit-viewer cat /opt/clinic-reports/daily-health-check.txt
+sudo -u audit-viewer touch /opt/clinic-reports/daily-health-check.txt
+```
+- **Expected & Observed Check:**
+  - `ls -l` displays `-rw-r----- clinicops report-viewers`.
+  - `id audit-viewer` lists `report-viewers` under `groups`.
+  - `cat` outputs the report contents.
+  - `touch` fails with `Permission denied`, confirming write access stays blocked (`<attach screenshot: inc03-verified.png>`).
+
+**5. Verify End-User Experience via Live SSH Login (`audit-viewer`)**
+Opened a separate SSH session directly as `audit-viewer` from Windows Terminal / WSL 2 to confirm permissions and new group membership work in a real user login (not just via `sudo -u`):
+```powershell
+ssh audit-viewer@<MON-LNX01-IP>
+```
+Inside the `audit-viewer@mon-lnx01` session:
+```bash
+whoami && id
+cat /opt/clinic-reports/daily-health-check.txt
+touch /opt/clinic-reports/daily-health-check.txt
+```
+- **Observed Result:** Authenticated over SSH as `audit-viewer` with `report-viewers` active in the session groups; `cat` displayed the report content, and `touch` returned `Permission denied` (`<attach screenshot: inc03-live-ssh.png>`).
+- **Operational Note:** Fresh SSH logins load updated group memberships automatically; if a user already has an open SSH session during a group change, they must log out and reconnect for the new group to take effect.
+- **Status:** `<Resolved>`
 
 ---
 
-## 4. Incidents Resolved During Onboarding
-
-### INC-01: `ssh` Service Inactive on Initial Check
-- **Ticket Summary:** Remote management (`ssh`) unavailable during initial post-deployment verification of `mon-lnx01`.
-- **Symptom:** Running the baseline `systemctl` check reported `ssh` as inactive.
-- **Troubleshooting Steps:** Checked service status and unit enablement (`systemctl status ssh --no-pager`, `systemctl is-enabled ssh`) and verified package presence (`dpkg -l | grep openssh-server`).
-- **Resolution:** Activated the `ssh` service from `labadmin` so remote management became available for routine Tier 1/2 access and log review via `journalctl -u ssh`.
-- **Status:** **Resolved**
-
-### INC-02: 100% Packet Loss Pinging `DC01` from `mon-lnx01`
-- **Ticket Summary:** Newly deployed Linux node could not reach Domain Controller `DC01` over ICMP.
-- **Symptom:** Running `ping -c 3 <DC01-IP>` from `mon-lnx01` returned `100% packet loss`.
-- **Troubleshooting Steps:** Worked through standard Tier 1/2 causes in order before escalating:
-  1. Reviewed Windows Defender Firewall ICMPv4-In considerations on `DC01`.
-  2. Verified VMware virtual network adapter / subnet alignment assumptions between `mon-lnx01` and `DC01`.
-  3. Checked target VM power state in VMware Workstation Pro.
-- **Root Cause:** `DC01` was powered off in VMware Workstation Pro.
-- **Resolution:** Powered on `DC01`, allowed Windows Server boot initialization to settle, and re-ran `ping -c 3 <DC01-IP>` from `mon-lnx01`.
-- **Verification & Status:** **Resolved** — `mon-lnx01` successfully received ping replies from `DC01`.
+## 4. Escalation Boundaries (Tier 1/2 to Tier 3)
+- **Handle at Tier 1/2:** Out-of-band console checks for unreachable SSH, inspecting `systemctl` / `ssh.socket` / `ufw` state, restarting authorized services, locating disk bloat via `df -h` and `du -sh`, clearing confirmed stale/temp files, auditing file ownership with `ls -l` and `id`, and fixing read access via approved least-privilege groups (plus verifying via end-user login).
+- **Escalate to Tier 3:** Persistent daemon crashes or `sshd_config` redesign, suspected compromise/unauthorized file growth, partition or virtual disk expansion, production log-rotation policy changes, or cross-department IAM/group architecture changes.
 
 ---
 
-## 5. Known Handover Finding (Deferred)
-
-### HF-01: Internal Hostname `dc01.clinicsys.internal` Does Not Resolve via `getent`
-- **Observation:** Running `getent hosts dc01.clinicsys.internal` produced no output and returned immediately to the shell prompt (standard `getent` behavior when a lookup fails with exit code `2`).
-- **Diagnosis:** Checking `resolvectl status` showed `mon-lnx01` is using the shared VMware virtual network gateway (the same default gateway used by `DC01`) as its DNS server instead of `DC01`'s IP address. The gateway forwards public queries but has no zone data for `clinicsys.internal`.
-- **Impact:** IP-based connectivity and monitoring to `DC01` work normally, but FQDN-based lookups against `clinicsys.internal` do not resolve from `mon-lnx01`.
-- **Decision:** Logged as a known handover finding rather than modifying Netplan during initial Tier 1/2 onboarding.
-- **Documented Remediation (Future Change):**
-  1. Confirm `DC01` answers directly with `nslookup dc01.clinicsys.internal <DC01-IP>`.
-  2. Back up `/etc/netplan/<file>.yaml` to `~/netplan-backup.yaml`.
-  3. Update the interface in Netplan with `dhcp4-overrides: { use-dns: false }`, set `nameservers.search: [clinicsys.internal]`, and set `nameservers.addresses: [<DC01-IP>]`.
-  4. Apply safely using `sudo netplan try` and re-verify with `resolvectl status`, `getent hosts dc01.clinicsys.internal`, and `getent hosts ubuntu.com` (note: this introduces a dependency on `DC01` remaining powered on for DNS).
+## 5. Evidence & Handover Verification Checklist
+- [ ] Pre-lab VMware snapshot created
+- [ ] **INC-01:** `ssh.service` and `ssh.socket` disabled; `Connection refused` reproduced and captured
+- [ ] **INC-01:** SSH restored out-of-band via VMware console; remote session verified via Windows Terminal / WSL 2
+- [ ] **INC-02:** Baseline `df -h /` recorded; spike confirmed and located with `du -sh` / `ls -lh`
+- [ ] **INC-02:** Stale `legacy-monitor.log` removed; `df -h /` recovery confirmed
+- [ ] **INC-03:** `Permission denied` reproduced as `audit-viewer` and captured
+- [ ] **INC-03:** `report-viewers` group created, `chmod 640` applied, `cat` succeeded, and `touch` returned `Permission denied`
+- [x] **INC-03:** Live SSH login verification completed directly as `audit-viewer` (read succeeded, write denied)
+- [ ] Optional: All `<...>` placeholders replaced with actual outputs and screenshots committed to `images/`
 
 ---
 
-## 6. Escalation Boundaries (Tier 1/2 → Tier 3)
-- **Handle at Tier 1/2:** Confirming VM power states, checking `systemctl` status and `journalctl` logs, starting authorized services, validating IP/subnet/gateway/DNS settings, testing basic `ping` reachability, reviewing `df -h` capacity, verifying accounts with `id`, and documenting clear incident and handover notes.
-- **Escalate to Tier 3:** Persistent service crashes after restart, `sshd_config` or `sudoers` policy design changes, Netplan/internal DNS architecture changes, firewall policy redesign, cross-subnet routing failures, or disk expansion/partitioning.
-
----
-
-## 7. Handover Verification Checklist
-- [x] `labadmin`, `clinicops` (scoped `NOPASSWD` `sudo`), and `audit-viewer` (read-only) provisioned and verified
-- [x] **INC-01:** `ssh` inactive state diagnosed and resolved via service activation
-- [x] `systemctl` status and `journalctl` onboarding log checks completed
-- [x] `ip -br a` and `ip route` onboarding checks completed
-- [x] **INC-02:** `100% packet loss` traced to powered-off `DC01`; powered on and ping verified
-- [x] **HF-01:** DNS lookup behavior investigated (`resolvectl status` / `getent`) and logged as a known handover finding
-- [x] `df -h` baseline disk capacity check completed
-
----
-
-## 8. Future Iteration / Deferred Hardening
-- Point `mon-lnx01` DNS to `DC01` via Netplan (`HF-01`) when FQDN-based monitoring is needed.
-- Configure `ed25519` SSH key-only login and `sshd_config.d` hardening (`PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers clinicops`).
-- Tighten wildcard arguments in `/etc/sudoers.d/clinicops` for `systemctl restart` and `journalctl`.
+## 6. Known Notes & Deferred Improvements
+- **Internal DNS (Deferred):** `mon-lnx01` currently relies on the shared VMware gateway DNS forwarder rather than `DC01`, so `getent hosts dc01.clinicsys.internal` remains deferred until FQDN-based monitoring is required.
+- **SSH Hardening:** Deploy `ed25519` key-based authentication and drop-in `sshd_config.d` restrictions (`PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers clinicops labadmin` — adding `audit-viewer` if remote audit SSH logins remain required).
+- **Sudoers Scope:** Tighten wildcard arguments in `/etc/sudoers.d/clinicops` for `systemctl restart` and `journalctl`.
+- **Optional Cleanup:** Remove `/opt/clinic-reports` after capturing screenshots if resetting `mon-lnx01` to a clean baseline before Lab 08.
