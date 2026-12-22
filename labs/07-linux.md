@@ -5,7 +5,6 @@
 **Target Asset:** `mon-lnx01` (Ubuntu Server 26.04.1 LTS)  
 **Related Systems:** `DC01` (`dc01.clinicsys.internal` — Domain Controller), `EHR-WS01` (Windows Client)  
 **Accounts:** `labadmin` (bootstrap admin), `clinicops` (scoped operations), `audit-viewer` (read-only)  
-**Date:** 2026-12-22  
 **Status:** Completed (Baseline Onboarding & Handover — Known DNS Finding Documented)  
 
 ---
