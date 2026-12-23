@@ -1,7 +1,7 @@
 # Toochi Enyi-Iheuwa
-**Healthcare IT & Technical Support Specialist | Identity & Access Management (IAM) | HIPAA Compliance**
+**Healthcare IT & IT Support | Identity & Access Management (IAM) | HIPAA Certified
 
-Public Health graduate transitioning into Healthcare IT and Tier 1/2 Technical Support, combining clinical workflow awareness and HIPAA administrative safeguard expertise with hands-on Windows Server Active Directory, Microsoft Entra ID, and Linux administration.
+Public Health graduate transitioning into entry-level IT Support, Healthcare IT, and IAM. Combining a year of Primary Health Centre volunteering in records support, intake, and plain-language health education with HIPAA certification and Microsoft Applied Skills in Entra ID and Active Directory, this portfolio documents my hands-on virtual labs across hybrid AD/Entra Connect Sync, GPOs, ManageEngine Endpoint Central Cloud, Ubuntu Linux, and hMailServer/Mozilla Thunderbird administration as structured runbooks and troubleshooting SOPs.
 
 ---
 
