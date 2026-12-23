@@ -6,7 +6,6 @@
 **Related Systems:** `DC01` (`dc01.clinicsys.internal` — Domain Controller), `EHR-WS01` (Windows Client)  
 **Admin Workflow:** Remote SSH via Windows Terminal / WSL 2 (out-of-band VMware console reserved for recovery only)  
 **Accounts:** `labadmin` (bootstrap admin), `clinicops` (scoped operations), `audit-viewer` (read-only)  
-**Date:** 2026-12-23  
 **Status:** `Completed`  
 
 ---
@@ -19,7 +18,7 @@ This runbook documents three Tier 1/2 support tickets executed as **controlled f
 - **INC-02:** High disk usage alert simulated with a stale dummy log; traced methodically and cleared safely.
 - **INC-03:** `audit-viewer` encounters `Permission denied` on a shared report; fixed using a dedicated group and least privilege instead of `chmod 777`, then verified via both `sudo -u` and a live SSH login as `audit-viewer`.
 
-*Integrity note:* All three faults were deliberately staged inside an isolated lab environment to practice real diagnostic workflows, error verification, and ticket documentation.
+*Note:* All three faults were deliberately staged inside an isolated lab environment to practice real diagnostic workflows, error verification, and ticket documentation.
 
 ---
 
@@ -29,6 +28,10 @@ This runbook documents three Tier 1/2 support tickets executed as **controlled f
   - `labadmin` — Bootstrap administrator used for all elevated service, filesystem, and group-management tasks in this runbook (including fallback console login).
   - `clinicops` — Operational account restricted to scoped `NOPASSWD` rules in `/etc/sudoers.d/clinicops` (`systemctl status *`, `systemctl restart *`, `journalctl *`), intentionally blocked from service enablement, group changes, and file ownership updates.
   - `audit-viewer` — Standard read-only account with no `sudo` privileges.
+
+![ClinicOps and AuditViewer Create](../assets/screenshots/LAB7-ClinicOps-and-AuditViewer-Create.png)
+
+![ClinicOps Permissions](../assets/screenshots/LAB7-ClinicOps-Permissions.png)
 
 ---
 
@@ -43,10 +46,15 @@ This runbook documents three Tier 1/2 support tickets executed as **controlled f
 ```bash
 ip -br a
 ```
+
+![IP Address](../assets/screenshots/LAB7-IP-Address.png)
+
 Verify SSH initially connects from Windows Terminal / PowerShell, then `exit`:
 ```powershell
 ssh labadmin@<MON-LNX01-IP>
 ```
+
+![Initial SSH](../assets/screenshots/LAB7-Initial-SSH.png)
 
 **2. Simulate the Outage (VMware Console)**
 On modern Ubuntu Server releases, OpenSSH uses systemd socket activation (`ssh.socket`). Stopping only `ssh.service` allows an incoming port 22 attempt to auto-start SSH again, so both units are disabled to produce a true outage:
@@ -54,22 +62,30 @@ On modern Ubuntu Server releases, OpenSSH uses systemd socket activation (`ssh.s
 sudo systemctl disable --now ssh.service ssh.socket
 systemctl is-active ssh ssh.socket
 ```
-- **Observed Result:** Both units reported `inactive` (`<attach screenshot: inc01-disabled.png>`).
+- **Observed Result:** Both units reported `inactive`
+
+![Deactivate SSH](../assets/screenshots/LAB7-Deactivate-SSH.png)
 
 **3. Reproduce the Ticket Symptom (Windows Terminal / WSL 2)**
 ```powershell
 ssh labadmin@<MON-LNX01-IP>
 ```
-- **Observed Result:** Client immediately returned `Connection refused` (`<attach screenshot: inc01-refused.png>`).
+- **Observed Result:** Client immediately returned `Connection refused`
+
+![SSH Denied](../assets/screenshots/LAB7-SSH-Denied.png)
 
 **4. Diagnose & Restore Out-of-Band (VMware Console)**
 ```bash
-systemctl status ssh ssh.socket --no-pager
+systemctl status ssh ssh.socket
 sudo systemctl enable --now ssh.socket
 sudo systemctl start ssh
-systemctl is-active ssh.socket ssh
-sudo ufw status
+systemctl status ssh ssh.socket
 ```
+
+![Reactivate SSH 1](../assets/screenshots/LAB7-Reactivate-SSH-1.png)
+
+![Reactivate SSH 2](../assets/screenshots/LAB7-Reactivate-SSH-2.png)
+
 - **Note on Socket Activation:** While `ssh.socket` reports `active` (listening on TCP port 22), `ssh.service` may legitimately show `inactive` until an incoming connection arrives. If `ufw` is active and blocking SSH, verify port `22/tcp` is allowed (`sudo ufw allow 22/tcp`).
 - **Root Cause:** Both `ssh.socket` and `ssh.service` were disabled and stopped (simulated outage).
 
@@ -78,8 +94,8 @@ sudo ufw status
 ssh labadmin@<MON-LNX01-IP>
 whoami && hostname
 ```
-- **Verification Output:** `<paste whoami / hostname confirmation>` (`<attach screenshot: inc01-restored.png>`).
-- **Status:** `<Resolved — INC-02 and INC-03 executed entirely inside this SSH session>`
+
+![SSH Reconnect](../assets/screenshots/LAB7-SSH-Reconnect.png)
 
 ---
 
@@ -89,23 +105,31 @@ whoami && hostname
 - **Environment:** Remote SSH session (`labadmin@mon-lnx01`).
 
 **1. Record Baseline & Stage Stale Log Bloat**
-Use `500M` instead of `1G` if baseline `Avail` on `/` is under `4G`:
+Use `1G` if baseline `Avail` on `/` is over `4G`:
 ```bash
 df -h /
 sudo mkdir -p /opt/clinic-reports/archive
 sudo fallocate -l 1G /opt/clinic-reports/archive/legacy-monitor.log
 ```
-- **Baseline `/` Reading:** `Size: <SIZE> | Used: <USED> | Avail: <AVAIL> | Use%: <PCT>`
+- **Baseline `/` Reading:** `Size: 25G | Used: 6G | Avail: 18G | Use%: 25%`
+
+![Log Bloat](../assets/screenshots/LAB7-Log-Bloat.png)
 
 **2. Confirm Spike & Investigate Without Guessing**
 ```bash
 df -h /
+cd /
+sudo du -sh /*
 sudo du -sh /opt/*
 sudo du -sh /opt/clinic-reports/*
 ls -lh /opt/clinic-reports/archive/
 ```
-- **Observed Result (Spike):** `Used: <USED> | Avail: <AVAIL> | Use%: <PCT>`
-- **Finding:** `du -sh` isolated growth to `/opt/clinic-reports/archive`, where `ls -lh` identified `legacy-monitor.log` (`<1.0G or 500M>`) as the oversized stale file (`<attach screenshot: inc02-triage.png>`).
+- **Observed Result (Spike):** `Size: 25G | Used: 7G | Avail: 17G | Use%: 31%`
+- **Finding:** `du -sh` isolated growth to `/opt/clinic-reports/archive`, where `ls -lh` identified `legacy-monitor.log` (`<1.0G>`) as the oversized stale file.
+
+![Identify Log Bloat 1](../assets/screenshots/LAB7-Identify-Log-Bloat-1.png)
+
+![Identify Log Bloat 2](../assets/screenshots/LAB7-Identify-Log-Bloat-2.png)
 
 **3. Clear Bloat Safely & Verify Recovery**
 Confirm the exact file path before removing:
@@ -113,9 +137,10 @@ Confirm the exact file path before removing:
 sudo rm /opt/clinic-reports/archive/legacy-monitor.log
 df -h /
 ```
-- **Post-Cleanup `/` Reading:** `Size: <SIZE> | Used: <USED> | Avail: <AVAIL> | Use%: <PCT>` (`<attach screenshot: inc02-resolved.png>`).
-- **Real-World Operational Note:** If `df -h` does not reclaim space immediately after deleting a live log file, a running process may still hold an open file descriptor (check with `sudo lsof +L1` and restart or reload the owning service / log rotation).
-- **Status:** `<Resolved>`
+- **Post-Cleanup `/` Reading:** `Size: 25G | Used: 6G | Avail: 18G | Use%: 26%` 
+- **Note:** If `df -h` does not reclaim space immediately after deleting a live log file, a running process may still hold an open file descriptor (check with `sudo lsof +L1` and restart or reload the owning service / log rotation).
+
+![Remove Log Bloat](../assets/screenshots/LAB7-Remove-Log-Bloat.png)
 
 ---
 
@@ -137,8 +162,10 @@ sudo chmod 600 /opt/clinic-reports/daily-health-check.txt
 ls -l /opt/clinic-reports/daily-health-check.txt
 sudo -u audit-viewer cat /opt/clinic-reports/daily-health-check.txt
 ```
-- **Observed Result:** `ls -l` showed `-rw-------` owned by `clinicops:clinicops`, and `cat` returned `Permission denied` (`<attach screenshot: inc03-denied.png>`).
+- **Observed Result:** `ls -l` showed `-rw-------` owned by `clinicops:clinicops`, and `cat` returned `Permission denied`.
 - **Root Cause:** Mode `600` restricts access solely to the owner (`clinicops`), denying read access to `audit-viewer`.
+
+![Ownership](../assets/screenshots/LAB7-Ownership.png)
 
 **3. Remediate Using Least Privilege (Avoiding `chmod 777`)**
 Create a dedicated read-only group, append `audit-viewer` (`-aG` preserves existing secondary groups), reassign file group ownership, and apply mode `640` (owner read/write, group read-only, everyone else no access):
@@ -148,6 +175,8 @@ sudo usermod -aG report-viewers audit-viewer
 sudo chgrp report-viewers /opt/clinic-reports/daily-health-check.txt
 sudo chmod 640 /opt/clinic-reports/daily-health-check.txt
 ```
+
+![Least Privilege Ownership](../assets/screenshots/LAB7-Least-Privilege-Ownership.png)
 
 **4. Verify Read Succeeds & Write Remains Blocked (`sudo -u`)**
 ```bash
@@ -162,6 +191,8 @@ sudo -u audit-viewer touch /opt/clinic-reports/daily-health-check.txt
   - `cat` outputs the report contents.
   - `touch` fails with `Permission denied`, confirming write access stays blocked (`<attach screenshot: inc03-verified.png>`).
 
+![Verify Permissions](../assets/screenshots/LAB7-Verify-Permissions.png)
+
 **5. Verify End-User Experience via Live SSH Login (`audit-viewer`)**
 Opened a separate SSH session directly as `audit-viewer` from Windows Terminal / WSL 2 to confirm permissions and new group membership work in a real user login (not just via `sudo -u`):
 ```powershell
@@ -174,32 +205,9 @@ cat /opt/clinic-reports/daily-health-check.txt
 touch /opt/clinic-reports/daily-health-check.txt
 ```
 - **Observed Result:** Authenticated over SSH as `audit-viewer` with `report-viewers` active in the session groups; `cat` displayed the report content, and `touch` returned `Permission denied` (`<attach screenshot: inc03-live-ssh.png>`).
-- **Operational Note:** Fresh SSH logins load updated group memberships automatically; if a user already has an open SSH session during a group change, they must log out and reconnect for the new group to take effect.
-- **Status:** `<Resolved>`
+
+![Audit Viewer Permissions](../assets/screenshots/LAB7-Audit-Viewer-Permissions.png)
 
 ---
 
-## 4. Escalation Boundaries (Tier 1/2 to Tier 3)
-- **Handle at Tier 1/2:** Out-of-band console checks for unreachable SSH, inspecting `systemctl` / `ssh.socket` / `ufw` state, restarting authorized services, locating disk bloat via `df -h` and `du -sh`, clearing confirmed stale/temp files, auditing file ownership with `ls -l` and `id`, and fixing read access via approved least-privilege groups (plus verifying via end-user login).
-- **Escalate to Tier 3:** Persistent daemon crashes or `sshd_config` redesign, suspected compromise/unauthorized file growth, partition or virtual disk expansion, production log-rotation policy changes, or cross-department IAM/group architecture changes.
 
----
-
-## 5. Evidence & Handover Verification Checklist
-- [ ] Pre-lab VMware snapshot created
-- [ ] **INC-01:** `ssh.service` and `ssh.socket` disabled; `Connection refused` reproduced and captured
-- [ ] **INC-01:** SSH restored out-of-band via VMware console; remote session verified via Windows Terminal / WSL 2
-- [ ] **INC-02:** Baseline `df -h /` recorded; spike confirmed and located with `du -sh` / `ls -lh`
-- [ ] **INC-02:** Stale `legacy-monitor.log` removed; `df -h /` recovery confirmed
-- [ ] **INC-03:** `Permission denied` reproduced as `audit-viewer` and captured
-- [ ] **INC-03:** `report-viewers` group created, `chmod 640` applied, `cat` succeeded, and `touch` returned `Permission denied`
-- [x] **INC-03:** Live SSH login verification completed directly as `audit-viewer` (read succeeded, write denied)
-- [ ] Optional: All `<...>` placeholders replaced with actual outputs and screenshots committed to `images/`
-
----
-
-## 6. Known Notes & Deferred Improvements
-- **Internal DNS (Deferred):** `mon-lnx01` currently relies on the shared VMware gateway DNS forwarder rather than `DC01`, so `getent hosts dc01.clinicsys.internal` remains deferred until FQDN-based monitoring is required.
-- **SSH Hardening:** Deploy `ed25519` key-based authentication and drop-in `sshd_config.d` restrictions (`PermitRootLogin no`, `PasswordAuthentication no`, `AllowUsers clinicops labadmin` — adding `audit-viewer` if remote audit SSH logins remain required).
-- **Sudoers Scope:** Tighten wildcard arguments in `/etc/sudoers.d/clinicops` for `systemctl restart` and `journalctl`.
-- **Optional Cleanup:** Remove `/opt/clinic-reports` after capturing screenshots if resetting `mon-lnx01` to a clean baseline before Lab 08.
