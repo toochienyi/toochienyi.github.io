@@ -1,4 +1,4 @@
-# Lab 04: Clinical Workstation Security Hardening & Compliance via Group Policy (GPO)
+# Clinical Workstation Security Hardening & Compliance via Group Policy (GPO)
 
 Simulated Endpoint Administration lab for **ClinicSys** (`clinicsys.internal`), enforcing **HIPAA Technical and Physical Safeguards** across shared clinical workstations (`EHR-WS01`) using **Windows Server Active Directory Group Policy (`gpmc.msc`)** and validating policy propagation and break/fix remediation on Windows endpoints.
 
