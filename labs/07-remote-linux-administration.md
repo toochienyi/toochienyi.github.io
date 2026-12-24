@@ -1,4 +1,4 @@
-# Lab 07: Remote Linux Administration & Tier 1/2 Ticket Triage (`mon-lnx01`)
+# Lab 07: Remote Linux Administration & Tier 1 Ticket Triage (`mon-lnx01`)
 
 **Organization (Simulated):** ClinicSys Health Virtual Lab  
 **Platform:** VMware Workstation Pro  
@@ -13,7 +13,7 @@
 ## 1. Scenario & Methodology
 ClinicSys Health runs `mon-lnx01` as a headless Ubuntu Server monitoring node alongside `DC01` and `EHR-WS01`. Rather than installing an unnecessary desktop GUI or working inside the limited hypervisor console, Support manages the server remotely over SSH from Windows Terminal (providing readable color themes, scrollback, and reliable copy-paste without adding desktop overhead to the server).
 
-This runbook documents three Tier 1/2 support tickets executed as **controlled fault-injection simulations**:
+This runbook documents three Tier 1 support tickets executed as **controlled fault-injection simulations**:
 - **INC-01:** Remote SSH access fails with `Connection refused`; recovered out-of-band via the VMware console, then used as the remote session for the rest of the shift.
 - **INC-02:** High disk usage alert simulated with a stale dummy log; traced methodically and cleared safely.
 - **INC-03:** `audit-viewer` encounters `Permission denied` on a shared report; fixed using a dedicated group and least privilege instead of `chmod 777`, then verified via both `sudo -u` and a live SSH login as `audit-viewer`.
@@ -39,7 +39,7 @@ This runbook documents three Tier 1/2 support tickets executed as **controlled f
 
 ### INC-01: Remote SSH Access Unavailable (`Connection refused`)
 - **Severity:** High (blocks remote administration)
-- **Reported Symptom:** Tier 1/2 Support cannot connect to `mon-lnx01` over SSH from Windows Terminal / WSL 2.
+- **Reported Symptom:** Tier 1 Support cannot connect to `mon-lnx01` over SSH from Windows Terminal / WSL 2.
 - **Environment:** Out-of-band recovery performed from the VMware Workstation Pro console as `labadmin`; verification performed remotely over SSH.
 
 **1. Confirm Baseline & Capture IP (Before Fault Injection)**
