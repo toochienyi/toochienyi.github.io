@@ -1,4 +1,4 @@
-# Lab 07: Remote Linux Administration & Tier 1 Ticket Triage (`mon-lnx01`)
+# Remote Linux Administration & Tier 1 Ticket Triage (`mon-lnx01`)
 
 **Organization (Simulated):** ClinicSys Health Virtual Lab  
 **Platform:** VMware Workstation Pro  
