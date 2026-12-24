@@ -1,4 +1,4 @@
-# Lab 1: On-Premises Active Directory Infrastructure & HIPAA RBAC
+# On-Premises Active Directory Infrastructure & HIPAA RBAC
 
 ## Overview
 Designed and deployed an isolated on-premises Active Directory environment (`clinicsys.internal`) in VMware Workstation Pro to simulate a healthcare clinic's internal network. The lab demonstrates Role-Based Access Control (RBAC), Principle of Least Privilege (PoLP) file server permissions, and automated endpoint configuration via Group Policy Objects (GPOs).
